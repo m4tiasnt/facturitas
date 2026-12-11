@@ -39,21 +39,6 @@ Built with a **Java 21 + Spring Boot 3 REST API** backed by **PostgreSQL** and a
 
 ---
 
-## Architecture
-
-```mermaid
-flowchart LR
-    UI["Frontend<br/>TypeScript + Vite"] -->|REST / JSON| API["Backend<br/>Spring Boot 3"]
-    API -->|JPA / Hibernate| DB[("PostgreSQL")]
-    API -->|"1. PKCS#7 Signed TRA<br/>(BouncyCastle)"| WSAA["ARCA WSAA<br/>Auth & Ticket Cache"]
-    WSAA -->|Token + Sign| API
-    API -->|"2. CAE Request<br/>(JAX-WS SOAP)"| WSFE["ARCA WSFEv1<br/>Fiscal Authorization"]
-    WSFE -->|CAE + Expiration| API
-    API -->|iText 9 + Apache POI| DOCS["Factura C PDF + QR<br/>& Excel/PDF Reports"]
-```
-
----
-
 ## Project Structure
 
 ```text
