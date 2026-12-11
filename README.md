@@ -26,7 +26,7 @@ Compuesto por una **API REST en Java 21 + Spring Boot 3** con persistencia en **
 
 ---
 
-## Capturas de pantalla
+## Vista previa
 
 ### Listado de facturas, filtros y envío a ARCA
 ![Listado de facturas](docs/screenshots/listado.png)
@@ -36,6 +36,21 @@ Compuesto por una **API REST en Java 21 + Spring Boot 3** con persistencia en **
 
 ### Comprobante autorizado por ARCA con CAE
 ![Detalle de factura autorizada por ARCA](docs/screenshots/detalle-autorizada.png)
+
+---
+
+## Arquitectura
+
+```mermaid
+flowchart LR
+    UI["Frontend<br/>TypeScript + Vite"] -->|REST / JSON| API["Backend<br/>Spring Boot 3"]
+    API -->|JPA / Hibernate| DB[("PostgreSQL")]
+    API -->|"1. TRA firmado PKCS#7<br/>(BouncyCastle)"| WSAA["ARCA WSAA<br/>Auth & Ticket Cache"]
+    WSAA -->|Token + Sign| API
+    API -->|"2. Solicitud CAE<br/>(JAX-WS SOAP)"| WSFE["ARCA WSFEv1<br/>Autorización Fiscal"]
+    WSFE -->|CAE + Vencimiento| API
+    API -->|iText 9 + Apache POI| DOCS["PDF Factura C + QR<br/>y Reportes Excel/PDF"]
+```
 
 ---
 

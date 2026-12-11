@@ -287,6 +287,8 @@ select.form-control {
 }
 
 select.form-control {
+  -webkit-appearance: none;
+  -moz-appearance: none;
   appearance: none;
   padding-right: 32px;
   cursor: pointer;
