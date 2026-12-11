@@ -26,6 +26,19 @@ Built with a **Java 21 + Spring Boot 3 REST API** backed by **PostgreSQL** and a
 
 ---
 
+## Screenshots
+
+### Invoice Listing, Filters & ARCA Batch Submission
+![Invoice listing](docs/screenshots/listado.png)
+
+### Invoice Creation with Paginated Modals & Reactive Totals
+![Create invoice form](docs/screenshots/formulario.png)
+
+### ARCA-Authorized Invoice Detail with CAE
+![ARCA-authorized invoice detail](docs/screenshots/detalle-autorizada.png)
+
+---
+
 ## Project Structure
 
 ```text

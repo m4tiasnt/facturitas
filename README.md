@@ -26,6 +26,19 @@ Compuesto por una **API REST en Java 21 + Spring Boot 3** con persistencia en **
 
 ---
 
+## Capturas de pantalla
+
+### Listado de facturas, filtros y envío a ARCA
+![Listado de facturas](docs/screenshots/listado.png)
+
+### Alta de factura con modales paginados y cálculo reactivo
+![Formulario de nueva factura](docs/screenshots/formulario.png)
+
+### Comprobante autorizado por ARCA con CAE
+![Detalle de factura autorizada por ARCA](docs/screenshots/detalle-autorizada.png)
+
+---
+
 ## Estructura del proyecto
 
 ```
