@@ -1,7 +1,7 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./docs/brand/facturitas-horizontal-dark.svg" />
   <source media="(prefers-color-scheme: light)" srcset="./docs/brand/facturitas-horizontal-light.svg" />
-  <img alt="Facturitas" src="./docs/brand/facturitas-horizontal-light.svg" width="240" />
+  <img alt="Facturitas" src="./docs/brand/facturitas-horizontal-light.svg" width="340" />
 </picture>
 
 **Facturitas** is a full-stack electronic invoicing platform integrated in real time with **ARCA / AFIP** (Argentina's national tax authority) via **WSAA** and **WSFEv1** — built with **Java 21**, **Spring Boot 3**, **PostgreSQL**, **TypeScript**, and **Vite**.
@@ -13,7 +13,7 @@
 ![Vite](https://img.shields.io/badge/Vite-6-646CFF?logo=vite&logoColor=white)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 
-🇺🇸 **English** · 🇦🇷 [Español](README.md)
+🌐 **English** · [Español](README.md)
 
 ---
 
