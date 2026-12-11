@@ -12,8 +12,7 @@
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)
 ![Vite](https://img.shields.io/badge/Vite-6-646CFF?logo=vite&logoColor=white)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
-
-🌐 **Español** · [English](README.en.md)
+[![English](https://img.shields.io/badge/Lang-English-1E40AF)](README.en.md)
 
 ---
 
@@ -29,14 +28,16 @@
 
 ## Vista previa
 
-### Listado de facturas, filtros y envío a ARCA
-![Listado de facturas](docs/screenshots/listado.png)
+![Listado de facturas, filtros y envío a ARCA](docs/screenshots/listado.png)
 
-### Alta de factura con modales paginados y cálculo reactivo
-![Formulario de nueva factura](docs/screenshots/formulario.png)
+| Alta de factura y cálculo reactivo | Comprobante autorizado por ARCA con CAE |
+| :---: | :---: |
+| ![Formulario de nueva factura](docs/screenshots/formulario.png) | ![Detalle de factura autorizada por ARCA](docs/screenshots/detalle-autorizada.png) |
 
-### Comprobante autorizado por ARCA con CAE
-![Detalle de factura autorizada por ARCA](docs/screenshots/detalle-autorizada.png)
+<p align="center">
+  <strong>Comprobante Factura C generado en PDF con QR fiscal ARCA</strong><br/><br/>
+  <img src="docs/screenshots/factura-c-pdf.png" alt="Factura C PDF con QR fiscal ARCA" width="760" />
+</p>
 
 ---
 

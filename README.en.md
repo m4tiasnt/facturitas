@@ -12,8 +12,7 @@
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)
 ![Vite](https://img.shields.io/badge/Vite-6-646CFF?logo=vite&logoColor=white)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
-
-🌐 **English** · [Español](README.md)
+[![Español](https://img.shields.io/badge/Lang-Espa%C3%B1ol-1E40AF)](README.md)
 
 ---
 
@@ -29,14 +28,16 @@
 
 ## Preview
 
-### Invoice Listing, Filters & ARCA Batch Submission
-![Invoice listing](docs/screenshots/listado.png)
+![Invoice listing, filters and ARCA batch submission](docs/screenshots/listado.png)
 
-### Invoice Creation with Paginated Modals & Reactive Totals
-![Create invoice form](docs/screenshots/formulario.png)
+| Invoice creation & reactive totals | ARCA-authorized invoice with CAE |
+| :---: | :---: |
+| ![Create invoice form](docs/screenshots/formulario.png) | ![ARCA-authorized invoice detail](docs/screenshots/detalle-autorizada.png) |
 
-### ARCA-Authorized Invoice Detail with CAE
-![ARCA-authorized invoice detail](docs/screenshots/detalle-autorizada.png)
+<p align="center">
+  <strong>Generated Factura C PDF with Official ARCA Fiscal QR Code</strong><br/><br/>
+  <img src="docs/screenshots/factura-c-pdf.png" alt="Factura C PDF with official ARCA QR code" width="760" />
+</p>
 
 ---
 
