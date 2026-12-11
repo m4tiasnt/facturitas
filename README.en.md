@@ -28,16 +28,13 @@
 
 ## Preview
 
-![Invoice listing, filters and ARCA batch submission](docs/screenshots/listado.png)
-
-| Invoice creation & reactive totals | ARCA-authorized invoice with CAE |
+| Invoice listing, filters & batch submission | Invoice creation & reactive totals |
 | :---: | :---: |
-| ![Create invoice form](docs/screenshots/formulario.png) | ![ARCA-authorized invoice detail](docs/screenshots/detalle-autorizada.png) |
+| ![Invoice listing](docs/screenshots/listado.png) | ![Create invoice form](docs/screenshots/formulario.png) |
 
-<p align="center">
-  <strong>Generated Factura C PDF with Official ARCA Fiscal QR Code</strong><br/><br/>
-  <img src="docs/screenshots/factura-c-pdf.png" alt="Factura C PDF with official ARCA QR code" width="760" />
-</p>
+| ARCA-authorized invoice with CAE | Generated Factura C PDF with fiscal QR |
+| :---: | :---: |
+| ![ARCA-authorized invoice detail](docs/screenshots/detalle-autorizada.png) | ![Factura C PDF with official ARCA QR code](docs/screenshots/factura-c-pdf.png) |
 
 ---
 

@@ -28,16 +28,13 @@
 
 ## Vista previa
 
-![Listado de facturas, filtros y envío a ARCA](docs/screenshots/listado.png)
-
-| Alta de factura y cálculo reactivo | Comprobante autorizado por ARCA con CAE |
+| Listado, filtros y envío por lote | Alta de factura y cálculo reactivo |
 | :---: | :---: |
-| ![Formulario de nueva factura](docs/screenshots/formulario.png) | ![Detalle de factura autorizada por ARCA](docs/screenshots/detalle-autorizada.png) |
+| ![Listado de facturas](docs/screenshots/listado.png) | ![Formulario de nueva factura](docs/screenshots/formulario.png) |
 
-<p align="center">
-  <strong>Comprobante Factura C generado en PDF con QR fiscal ARCA</strong><br/><br/>
-  <img src="docs/screenshots/factura-c-pdf.png" alt="Factura C PDF con QR fiscal ARCA" width="760" />
-</p>
+| Comprobante autorizado por ARCA (CAE) | Factura C en PDF con QR fiscal |
+| :---: | :---: |
+| ![Detalle de factura autorizada](docs/screenshots/detalle-autorizada.png) | ![Factura C PDF con QR fiscal ARCA](docs/screenshots/factura-c-pdf.png) |
 
 ---
 
