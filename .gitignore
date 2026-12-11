@@ -1,0 +1,19 @@
+# Node / frontend
+node_modules/
+
+# Reportes generados por la aplicación
+reportes/
+
+# Tokens y caché ARCA/AFIP
+*ta_wsfe*
+*.ta_cache*
+.gradle/
+build/
+
+# IDE
+.idea/
+*.iml
+
+### Certificados y Claves AFIP ###
+*.key
+*.crt
