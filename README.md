@@ -250,8 +250,7 @@ Abrir `http://localhost:5173` en el navegador.
 
 ## Equipo y origen del proyecto
 
-Este proyecto nació originalmente como trabajo práctico integrador para la cátedra **Desarrollo de Software (UTN FRM)** y fue extraído como repositorio independiente para su documentación y presentación técnica.
+Este proyecto fue desarrollado en equipo para la cátedra **Desarrollo de Software (UTN FRM)** y extraído como repositorio independiente para su documentación y presentación técnica.
 
-- **Desarrollo y liderazgo técnico:** Matías Oliva (arquitectura general, frontend modular en TypeScript/Vite, endurecimiento de clientes ARCA WSAA/WSFE, aislamiento transaccional, generación de PDF Factura C con QR fiscal, refactorización de servicios y pruebas).
-- **Colaboradores:** Franco Castellarin y Thiago Sinatra.
+- **Equipo:** Franco Castellarin, Matías Oliva, Thiago Sinatra, Mailén Claros y Karina Vega.
 - **Repositorio original de la cursada:** [TPs-Desarrollo-de-Software](https://github.com/m4tiasnt/TPs-Desarrollo-de-Software)

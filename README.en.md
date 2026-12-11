@@ -210,8 +210,7 @@ Open `http://localhost:5173` in your browser.
 
 ## Team & Project Origin
 
-This project originated as a capstone team project for the **Software Development** course at **UTN FRM (Universidad Tecnológica Nacional — Facultad Regional Mendoza)** and was extracted into a standalone repository for documentation and portfolio presentation.
+This project was built as a team capstone for the **Software Development** course at **UTN FRM (Universidad Tecnológica Nacional — Facultad Regional Mendoza)** and extracted into a standalone repository for documentation and portfolio presentation.
 
-- **Technical Lead & Full-Stack Development:** Matías Oliva (overall architecture, modular TypeScript/Vite frontend, ARCA WSAA/WSFE client hardening, transactional isolation, Factura C PDF + fiscal QR generation, service refactoring, and testing).
-- **Collaborators:** Franco Castellarin and Thiago Sinatra.
+- **Team:** Franco Castellarin, Matías Oliva, Thiago Sinatra, Mailén Claros, and Karina Vega.
 - **Original coursework repository:** [TPs-Desarrollo-de-Software](https://github.com/m4tiasnt/TPs-Desarrollo-de-Software)
