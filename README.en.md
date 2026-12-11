@@ -51,7 +51,6 @@ Every invoice follows strict lifecycle rules enforced by `EstadoFactura`:
 | **ANULADA** *(Voided)* | No | No | No | No |
 
 - Correlative invoice numbers and issue dates are assigned only upon ARCA authorization; drafts remain unnumbered (`Borrador #ID`).
-- Batch submissions (`/api/facturas/informar-arca-lote`) execute each invoice in an independent transaction so partial failures or client disconnects never lose already-issued CAEs.
 
 ---
 
@@ -74,7 +73,7 @@ Place locally inside `backend/` (gitignored):
 - `backend/afip_private.key` — Unencrypted OpenSSL RSA private key.
 - `backend/afip_certificado.crt` — Testing X.509 certificate issued by ARCA.
 
-Set the required `ARCA_CUIT` environment variable (digits only) before starting the backend. WSAA tickets are automatically cached in memory and persisted to `backend/ta_wsfe_cache.xml` (up to 12 hours).
+Set the required `ARCA_CUIT` environment variable (digits only) before starting the backend.
 
 ### 3. Backend (Spring Boot)
 ```powershell
@@ -85,7 +84,8 @@ cd backend
 ```
 ```bash
 # Linux / macOS
-ARCA_CUIT=YOUR_CUIT_WITHOUT_DASHES ./gradlew -p backend bootRun
+cd backend
+ARCA_CUIT=YOUR_CUIT_WITHOUT_DASHES ./gradlew bootRun
 ```
 REST API available at `http://localhost:8080/api/facturas`.
 
@@ -172,7 +172,7 @@ Web client available at `http://localhost:5173`.
 
 ## Team & Project Origin
 
-Built as a team capstone for the **Software Development** course at **UTN FRM (Universidad Tecnológica Nacional — Facultad Regional Mendoza)** and extracted into a standalone repository for documentation and portfolio presentation.
+Built as a team capstone for the **Software Development** course at **UTN FRM (Universidad Tecnológica Nacional — Facultad Regional Mendoza)**.
 
 - **Team:** Franco Castellarin, Matías Oliva, Thiago Sinatra, Mailén Claros, and Karina Vega.
 - **Original coursework repository:** [TPs-Desarrollo-de-Software](https://github.com/m4tiasnt/TPs-Desarrollo-de-Software)

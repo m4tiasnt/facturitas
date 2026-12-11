@@ -51,7 +51,6 @@ Cada factura se rige por `EstadoFactura`:
 | **ANULADA** | No | No | No | No |
 
 - El número correlativo y la fecha de emisión son asignados recién cuando ARCA autoriza el comprobante; los borradores se muestran como `Borrador #ID`.
-- En envíos por lote (`/api/facturas/informar-arca-lote`), cada factura corre en su propia transacción: si una falla o es rechazada por el fisco, las demás continúan y las autorizadas conservan su CAE.
 
 ---
 
@@ -74,7 +73,7 @@ Copiá localmente (excluidos de Git en `.gitignore`):
 - `backend/afip_private.key` — Clave privada RSA sin passphrase.
 - `backend/afip_certificado.crt` — Certificado X.509 de homologación.
 
-Definí la variable obligatoria `ARCA_CUIT` (sin guiones) antes de levantar el backend. El ticket WSAA se cachea automáticamente en memoria y en `backend/ta_wsfe_cache.xml` (hasta 12 h).
+Definí la variable obligatoria `ARCA_CUIT` (sin guiones) antes de levantar el backend.
 
 ### 3. Backend (Spring Boot)
 ```powershell
@@ -85,7 +84,8 @@ cd backend
 ```
 ```bash
 # Linux / macOS
-ARCA_CUIT=TU_CUIT_SIN_GUIONES ./gradlew -p backend bootRun
+cd backend
+ARCA_CUIT=TU_CUIT_SIN_GUIONES ./gradlew bootRun
 ```
 API REST disponible en `http://localhost:8080/api/facturas`.
 
@@ -172,7 +172,7 @@ Aplicación disponible en `http://localhost:5173`.
 
 ## Equipo y origen del proyecto
 
-Desarrollado en equipo para la cátedra **Desarrollo de Software (UTN FRM)** y extraído como repositorio independiente para su documentación y presentación técnica.
+Desarrollado en equipo para la cátedra **Desarrollo de Software (UTN FRM)**.
 
 - **Equipo:** Franco Castellarin, Matías Oliva, Thiago Sinatra, Mailén Claros y Karina Vega.
 - **Repositorio original de la cursada:** [TPs-Desarrollo-de-Software](https://github.com/m4tiasnt/TPs-Desarrollo-de-Software)
