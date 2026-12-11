@@ -1,5 +1,13 @@
 # Facturación Electrónica ARCA / AFIP
 
+🇦🇷 **Español** | 🇺🇸 [English](README.en.md)
+
+![Java 21](https://img.shields.io/badge/Java-21-ED8B00?logo=openjdk&logoColor=white)
+![Spring Boot 3](https://img.shields.io/badge/Spring%20Boot-3.2-6DB33F?logo=springboot&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-14+-4169E1?logo=postgresql&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)
+![Vite](https://img.shields.io/badge/Vite-6-646CFF?logo=vite&logoColor=white)
+
 Sistema full-stack de facturación electrónica integrado en tiempo real con los servicios fiscales **WSAA** (autenticación criptográfica PKCS#7/CMS) y **WSFEv1** (autorización de CAE) de **ARCA / AFIP**.
 
 Compuesto por una **API REST en Java 21 + Spring Boot 3** con persistencia en **PostgreSQL** y un **frontend modular en TypeScript + Vite**, diseñado para gestionar el ciclo de vida completo de comprobantes **Factura C (COD. 011)** desde el borrador hasta la emisión fiscal, descarga en PDF con código QR oficial y reportes consolidados.
