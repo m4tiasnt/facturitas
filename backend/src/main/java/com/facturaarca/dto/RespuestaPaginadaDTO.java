@@ -5,6 +5,7 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.springframework.data.domain.Page;
 
 import java.util.List;
 
@@ -23,4 +24,14 @@ public class RespuestaPaginadaDTO<T> {
     private int tamanioPagina;
     private long totalElementos;
     private int totalPaginas;
+
+    public static <T> RespuestaPaginadaDTO<T> from(Page<T> page) {
+        return RespuestaPaginadaDTO.<T>builder()
+                .contenido(page.getContent())
+                .paginaActual(page.getNumber())
+                .tamanioPagina(page.getSize())
+                .totalElementos(page.getTotalElements())
+                .totalPaginas(page.getTotalPages())
+                .build();
+    }
 }

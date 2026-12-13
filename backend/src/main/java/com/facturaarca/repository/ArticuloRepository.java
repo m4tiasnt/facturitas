@@ -4,17 +4,54 @@ import com.facturaarca.dto.ArticuloPrecioDTO;
 import com.facturaarca.entities.Articulo;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface ArticuloRepository extends JpaRepository<Articulo, Long> {
 
     boolean existsByIdAndFechaBajaIsNull(Long id);
+
+    long countByFechaBajaIsNull();
+
+    boolean existsByCodigoIgnoreCase(String codigo);
+
+    boolean existsByCodigoIgnoreCaseAndIdNot(String codigo, Long id);
+
+    @EntityGraph(attributePaths = {"rubro", "marca"})
+    @Query("SELECT a FROM Articulo a WHERE a.id = :id")
+    Optional<Articulo> buscarDetallePorId(@Param("id") Long id);
+
+    @EntityGraph(attributePaths = {"rubro", "marca"})
+    @Query(
+        value = "SELECT a FROM Articulo a " +
+                "WHERE (:incluirInactivos = true OR a.fechaBaja IS NULL) " +
+                "AND (:rubroId IS NULL OR a.rubro.id = :rubroId) " +
+                "AND (:marcaId IS NULL OR a.marca.id = :marcaId) " +
+                "AND (:busqueda = '' " +
+                "     OR LOWER(a.codigo) LIKE LOWER(CONCAT('%', :busqueda, '%')) ESCAPE '!' " +
+                "     OR LOWER(a.denominacion) LIKE LOWER(CONCAT('%', :busqueda, '%')) ESCAPE '!') " +
+                "ORDER BY a.denominacion ASC, a.id ASC",
+        countQuery = "SELECT COUNT(a.id) FROM Articulo a " +
+                "WHERE (:incluirInactivos = true OR a.fechaBaja IS NULL) " +
+                "AND (:rubroId IS NULL OR a.rubro.id = :rubroId) " +
+                "AND (:marcaId IS NULL OR a.marca.id = :marcaId) " +
+                "AND (:busqueda = '' " +
+                "     OR LOWER(a.codigo) LIKE LOWER(CONCAT('%', :busqueda, '%')) ESCAPE '!' " +
+                "     OR LOWER(a.denominacion) LIKE LOWER(CONCAT('%', :busqueda, '%')) ESCAPE '!')"
+    )
+    Page<Articulo> buscarGestion(
+            @Param("busqueda") String busqueda,
+            @Param("rubroId") Long rubroId,
+            @Param("marcaId") Long marcaId,
+            @Param("incluirInactivos") boolean incluirInactivos,
+            Pageable pageable);
 
     /**
      * Busca artículos activos por código, denominación o marca, devolviendo

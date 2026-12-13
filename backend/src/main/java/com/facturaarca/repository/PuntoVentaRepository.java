@@ -9,4 +9,10 @@ import java.util.List;
 @Repository
 public interface PuntoVentaRepository extends JpaRepository<PuntoVenta, Long> {
     List<PuntoVenta> findByFechaBajaIsNullOrderByNumeroAsc();
+
+    List<PuntoVenta> findAllByOrderByNumeroAsc();
+
+    boolean existsByNumero(int numero);
+
+    boolean existsByNumeroAndIdNot(int numero, Long id);
 }
