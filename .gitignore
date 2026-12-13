@@ -1,5 +1,11 @@
 # Node / frontend
 node_modules/
+frontend/dist/
+
+# Entorno y secretos locales
+.env
+.env.*
+!.env.example
 
 # Reportes generados por la aplicación
 reportes/
@@ -10,10 +16,18 @@ reportes/
 .gradle/
 build/
 
-# IDE
+# IDE, OS y herramientas locales
 .idea/
+.vscode/
+.impeccable/
+.codex/
 *.iml
+.DS_Store
+Thumbs.db
 
-### Certificados y Claves AFIP ###
+### Certificados y Claves AFIP / ARCA ###
 *.key
 *.crt
+*.csr
+*.p12
+*.pem
