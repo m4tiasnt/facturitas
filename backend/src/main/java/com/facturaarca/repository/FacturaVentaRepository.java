@@ -48,4 +48,7 @@ public interface FacturaVentaRepository extends JpaRepository<FacturaVenta, Long
             @Param("estadosInformables") List<EstadoFactura> estadosInformables,
             @Param("fecha") Date fecha,
             @Param("usuario") Usuario usuario);
+
+    @Query("SELECT COALESCE(MAX(f.numero), 0) FROM FacturaVenta f WHERE f.puntoVenta.numero = :puntoVentaNumero")
+    Long findMaxNumeroByPuntoVentaNumero(@Param("puntoVentaNumero") int puntoVentaNumero);
 }

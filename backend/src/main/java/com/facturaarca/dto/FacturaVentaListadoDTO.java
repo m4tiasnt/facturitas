@@ -8,6 +8,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.math.BigDecimal;
 import java.util.Date;
 
 /**
@@ -29,7 +30,7 @@ public class FacturaVentaListadoDTO {
     private String condicionIva;
     private Integer puntoVentaNumero;
     private String puntoVentaDescripcion;
-    private double importeTotal;
+    private BigDecimal importeTotal;
     private Long cantidadItems;
     private EstadoFactura estado;
 
@@ -38,9 +39,9 @@ public class FacturaVentaListadoDTO {
      * Calcula el número de comprobante formateado (00001-00000042).
      */
     public FacturaVentaListadoDTO(Long id, Long numero, Date fechaEmision,
-                             String clienteDenominacion, String condicionIva,
-                             Integer puntoVentaNumero, String puntoVentaDescripcion,
-                             double importeTotal, Long cantidadItems, EstadoFactura estado) {
+                                  String clienteDenominacion, String condicionIva,
+                                  Integer puntoVentaNumero, String puntoVentaDescripcion,
+                                  BigDecimal importeTotal, Long cantidadItems, EstadoFactura estado) {
         this.id = id;
         this.numero = numero;
         this.fechaEmision = fechaEmision;

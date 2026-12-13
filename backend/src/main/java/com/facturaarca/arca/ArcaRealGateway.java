@@ -1,8 +1,5 @@
-package com.facturaarca.services;
+package com.facturaarca.arca;
 
-import com.facturaarca.arca.ArcaWsaaClient;
-import com.facturaarca.arca.ArcaWsfeClient;
-import com.facturaarca.arca.ResultadoAutorizacionArca;
 import com.facturaarca.entities.Cliente;
 import com.facturaarca.entities.FacturaVenta;
 import com.facturaarca.wsfe.Err;
@@ -13,10 +10,13 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
+import org.springframework.context.annotation.Profile;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Service;
 
 import java.io.File;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.net.ConnectException;
 import java.net.SocketTimeoutException;
 import java.net.UnknownHostException;
@@ -28,13 +28,14 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Servicio de infraestructura e integración con ARCA / AFIP (WSAA + WSFEv1).
- * Emite comprobantes tipo Factura C (código AFIP 11) en Pesos Argentinos.
+ * Implementación real de {@link ArcaGateway} contra los Web Services de ARCA / AFIP
+ * (WSAA + WSFEv1 en ambiente de homologación). Activa únicamente con el perfil 'arca-real'.
  */
 @Service
-public class ArcaService {
+@Profile("arca-real")
+public class ArcaRealGateway implements ArcaGateway {
 
-    private static final Logger log = LoggerFactory.getLogger(ArcaService.class);
+    private static final Logger log = LoggerFactory.getLogger(ArcaRealGateway.class);
     private static final int CBTE_TIPO_FACTURA_C = 11;
     private static final DateTimeFormatter FORMATO_FECHA_ARCA = DateTimeFormatter.ofPattern("yyyyMMdd");
 
@@ -49,6 +50,11 @@ public class ArcaService {
     @Value("${arca.cert.path:${afip.cert.path:}}")
     private String certPathConfig;
 
+    @Override
+    public String getModoOperacion() {
+        return "HOMOLOGACION";
+    }
+
     /**
      * Autenticación preventiva contra WSAA al arrancar la aplicación para que la primera
      * factura emitida no sufra demoras ni bloquee el hilo principal.
@@ -59,23 +65,21 @@ public class ArcaService {
             String rutaKey = resolverRuta(keyPathConfig, "backend/afip_private.key", "afip_private.key");
             String rutaCert = resolverRuta(certPathConfig, "backend/afip_certificado.crt", "afip_certificado.crt");
             if (new File(rutaKey).exists() && new File(rutaCert).exists()) {
-                log.info("ARCA: Autenticando preventivamente contra WSAA al iniciar la aplicación...");
+                log.info("ARCA [HOMOLOGACION]: Autenticando preventivamente contra WSAA al iniciar la aplicación...");
                 try {
                     ArcaWsaaClient.obtenerTokenYSign(rutaKey, rutaCert, "wsfe");
-                    log.info("ARCA: Autenticación inicial con WSAA exitosa. Token y Sign cacheados para 'wsfe'.");
+                    log.info("ARCA [HOMOLOGACION]: Autenticación inicial con WSAA exitosa. Token y Sign cacheados para 'wsfe'.");
                 } catch (Exception e) {
-                    log.warn("ARCA: Aviso al iniciar en conexión WSAA: {}", e.getMessage());
+                    log.warn("ARCA [HOMOLOGACION]: Aviso al iniciar en conexión WSAA: {}", e.getMessage());
                 }
             } else {
-                log.info("ARCA: No se encontraron certificados locales ({}, {}). Se omitió la autenticación inicial.", rutaKey, rutaCert);
+                log.info("ARCA [HOMOLOGACION]: No se encontraron certificados locales ({}, {}). Se omitió la autenticación inicial.",
+                        rutaKey, rutaCert);
             }
         });
     }
 
-    /**
-     * Solicita la autorización fiscal de una Factura C ante ARCA.
-     * Sincroniza por punto de venta para evitar colisiones de numeración correlativa.
-     */
+    @Override
     public ResultadoAutorizacionArca solicitarAutorizacion(FacturaVenta factura) {
         String rutaKey = resolverRuta(keyPathConfig, "backend/afip_private.key", "afip_private.key");
         String rutaCert = resolverRuta(certPathConfig, "backend/afip_certificado.crt", "afip_certificado.crt");
@@ -109,7 +113,10 @@ public class ArcaService {
             }
         }
 
-        double total = Math.round(factura.getImporteTotal() * 100.0) / 100.0;
+        BigDecimal totalBd = factura.getImporteTotal() != null
+                ? factura.getImporteTotal().setScale(2, RoundingMode.HALF_UP)
+                : BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP);
+        double total = totalBd.doubleValue();
         // Factura C no discrimina IVA ante AFIP: ImpNeto = ImpTotal e ImpIVA = 0
         double neto = total;
         double iva = 0.00;

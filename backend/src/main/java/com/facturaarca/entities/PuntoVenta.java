@@ -14,7 +14,7 @@ import lombok.*;
 @ToString(callSuper = true)
 public class PuntoVenta extends AuditoriaApp {
 
-    @Column(nullable = false)
+    @Column(nullable = false, unique = true)
     @EqualsAndHashCode.Include
     private int numero;
 

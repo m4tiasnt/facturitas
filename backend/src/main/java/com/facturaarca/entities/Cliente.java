@@ -21,11 +21,18 @@ public class Cliente extends AuditoriaApp {
     @Column(nullable = false)
     private String denominacion;
 
-    @OneToOne(cascade = CascadeType.ALL)
-    @JoinColumn(nullable = false)
+    @OneToOne(cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @JoinColumn(name = "contacto_id", nullable = false)
+    @ToString.Exclude
     private Contacto contacto;
 
-    @OneToOne(cascade = CascadeType.ALL)
-    @JoinColumn(nullable = false)
+    @OneToOne(cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @JoinColumn(name = "domicilio_id", nullable = false)
+    @ToString.Exclude
     private Domicilio domicilio;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "condicion_iva_id")
+    @ToString.Exclude
+    private CondicionIva condicionIva;
 }

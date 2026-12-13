@@ -14,13 +14,13 @@ import java.util.List;
 @Repository
 public interface ClienteRepository extends JpaRepository<Cliente, Long> {
 
-    @Query("SELECT new com.facturaarca.dto.ClienteDTO(c.id, c.cuitCuil, c.denominacion) " +
-           "FROM Cliente c WHERE c.fechaBaja IS NULL ORDER BY c.denominacion ASC")
+    @Query("SELECT new com.facturaarca.dto.ClienteDTO(c.id, c.cuitCuil, c.denominacion, ci.id, ci.denominacion) " +
+           "FROM Cliente c LEFT JOIN c.condicionIva ci WHERE c.fechaBaja IS NULL ORDER BY c.denominacion ASC")
     List<ClienteDTO> listarActivos();
 
     @Query(
-        value = "SELECT new com.facturaarca.dto.ClienteDTO(c.id, c.cuitCuil, c.denominacion) " +
-                "FROM Cliente c WHERE c.fechaBaja IS NULL AND " +
+        value = "SELECT new com.facturaarca.dto.ClienteDTO(c.id, c.cuitCuil, c.denominacion, ci.id, ci.denominacion) " +
+                "FROM Cliente c LEFT JOIN c.condicionIva ci WHERE c.fechaBaja IS NULL AND " +
                 "(:razonSocial = '' OR LOWER(c.denominacion) LIKE LOWER(CONCAT('%', :razonSocial, '%')) ESCAPE '!') AND " +
                 "(:cuit = '' OR c.cuitCuil LIKE CONCAT('%', :cuit, '%') ESCAPE '!' OR " +
                 " (:cuitSinGuiones <> '' AND REPLACE(c.cuitCuil, '-', '') LIKE CONCAT('%', :cuitSinGuiones, '%') ESCAPE '!'))",

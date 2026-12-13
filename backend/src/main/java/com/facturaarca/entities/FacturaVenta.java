@@ -3,6 +3,9 @@ package com.facturaarca.entities;
 import com.facturaarca.enums.EstadoFactura;
 import jakarta.persistence.*;
 import lombok.*;
+
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -20,46 +23,56 @@ public class FacturaVenta extends AuditoriaApp {
 
     private Long numero;
 
+    @Column(name = "fecha_emision")
     @Temporal(TemporalType.TIMESTAMP)
     private Date fechaEmision;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "cliente_id", nullable = true)
+    @ToString.Exclude
     private Cliente cliente;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "condicion_iva_id", nullable = false)
+    @ToString.Exclude
     private CondicionIva condicionIva;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "tipo_moneda_id", nullable = false)
+    @ToString.Exclude
     private TipoMoneda tipoMoneda;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "punto_venta_id", nullable = false)
+    @ToString.Exclude
     private PuntoVenta puntoVenta;
 
-    private double importeCobrado;
+    @Column(name = "importe_cobrado", precision = 14, scale = 2)
+    private BigDecimal importeCobrado;
 
-    private double importeSaldo;
+    @Column(name = "importe_saldo", precision = 14, scale = 2)
+    private BigDecimal importeSaldo;
 
-    @Column(nullable = false)
-    private double importeTotal;
+    @Column(name = "importe_total", nullable = false, precision = 14, scale = 2)
+    private BigDecimal importeTotal;
 
     private String cae;
 
+    @Column(name = "cae_fecha_vencimiento")
     @Temporal(TemporalType.DATE)
     private Date caeFechaVencimiento;
 
+    @Column(name = "resultado_afip")
     private String resultadoAfip;
 
-    @Column(columnDefinition = "TEXT")
+    @Column(name = "motivo_rechazo", columnDefinition = "TEXT")
     private String motivoRechazo;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private EstadoFactura estado;
 
+    @Column(name = "fecha_anulacion")
     @Temporal(TemporalType.TIMESTAMP)
     private Date fechaAnulacion;
 
@@ -89,16 +102,18 @@ public class FacturaVenta extends AuditoriaApp {
     }
 
     public void recalcularTotales() {
-        double total = 0.0;
+        BigDecimal total = BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP);
         if (detalles != null) {
             for (FacturaVentaDetalle detalle : detalles) {
                 detalle.calcularImportes();
-                total += detalle.getImporteSubtotal();
+                if (detalle.getImporteSubtotal() != null) {
+                    total = total.add(detalle.getImporteSubtotal());
+                }
             }
         }
-        this.importeTotal = Math.round(total * 100.0) / 100.0;
+        this.importeTotal = total.setScale(2, RoundingMode.HALF_UP);
         this.importeCobrado = this.importeTotal;
-        this.importeSaldo = 0.0;
+        this.importeSaldo = BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP);
     }
 
     public void actualizarDatos(String nuevasObservaciones, Cliente nuevoCliente,

@@ -41,6 +41,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.text.SimpleDateFormat;
 import java.util.Base64;
@@ -69,7 +70,7 @@ public class FacturaPdfService {
 
     private final FacturaVentaRepository facturaVentaRepository;
 
-    @Value("${arca.cuit}")
+    @Value("${arca.cuit:20123456789}")
     private Long arcaCuit;
 
     @Value("${arca.emisor.nombre-fantasia:Facturitas}")
@@ -337,7 +338,7 @@ public class FacturaPdfService {
         String simbolo = factura.getTipoMoneda() != null && factura.getTipoMoneda().getSimbolo() != null
                 ? factura.getTipoMoneda().getSimbolo()
                 : "$";
-        double total = factura.getImporteTotal();
+        BigDecimal total = factura.getImporteTotal() != null ? factura.getImporteTotal() : BigDecimal.ZERO;
 
         Table bloque = new Table(UnitValue.createPercentArray(new float[]{56f, 44f}))
                 .setWidth(UnitValue.createPercentValue(100))
@@ -368,7 +369,7 @@ public class FacturaPdfService {
         tablaTotales.addCell(celdaTotalValor(formatearMoneda(simbolo, total), regular, 8.5f));
 
         tablaTotales.addCell(celdaTotalLabel("Importe Otros Tributos:", regular, 8.5f));
-        tablaTotales.addCell(celdaTotalValor(formatearMoneda(simbolo, 0.0), regular, 8.5f));
+        tablaTotales.addCell(celdaTotalValor(formatearMoneda(simbolo, BigDecimal.ZERO), regular, 8.5f));
 
         tablaTotales.addCell(celdaTotalLabel("Importe Total:", negrita, 11f).setPaddingTop(5f));
         tablaTotales.addCell(celdaTotalValor(formatearMoneda(simbolo, total), negrita, 11f).setPaddingTop(5f));
@@ -478,7 +479,8 @@ public class FacturaPdfService {
         long cuitEmisor = arcaCuit != null ? arcaCuit : 0L;
         int ptoVta = factura.getPuntoVenta() != null ? factura.getPuntoVenta().getNumero() : 1;
         long nroCmp = factura.getNumero() != null ? factura.getNumero() : 0L;
-        String importe = String.format(Locale.US, "%.2f", factura.getImporteTotal());
+        BigDecimal totalFactura = factura.getImporteTotal() != null ? factura.getImporteTotal() : BigDecimal.ZERO;
+        String importe = String.format(Locale.US, "%.2f", totalFactura);
 
         int tipoDocRec = 99;
         long nroDocRec = 0L;
@@ -609,7 +611,8 @@ public class FacturaPdfService {
         return String.format(Locale.forLanguageTag("es-AR"), "%.2f", cantidad);
     }
 
-    private static String formatearMoneda(String simbolo, double monto) {
-        return simbolo + " " + String.format(Locale.forLanguageTag("es-AR"), "%,.2f", monto);
+    private static String formatearMoneda(String simbolo, BigDecimal monto) {
+        BigDecimal valor = monto != null ? monto : BigDecimal.ZERO;
+        return simbolo + " " + String.format(Locale.forLanguageTag("es-AR"), "%,.2f", valor);
     }
 }

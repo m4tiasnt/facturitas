@@ -7,6 +7,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.math.BigDecimal;
 import java.util.Date;
 import java.util.List;
 
@@ -40,11 +41,11 @@ public class FacturaVentaDTO {
     private String tipoMoneda;
     private String tipoMonedaSimbolo;
 
-    private double importeNeto;
-    private double importeIva;
-    private double importeTotal;
-    private double importeCobrado;
-    private double importeSaldo;
+    private BigDecimal importeNeto;
+    private BigDecimal importeIva;
+    private BigDecimal importeTotal;
+    private BigDecimal importeCobrado;
+    private BigDecimal importeSaldo;
 
     private EstadoFactura estado;
     private String cae;

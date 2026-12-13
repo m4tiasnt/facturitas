@@ -1,5 +1,6 @@
 package com.facturaarca.services;
 
+import com.facturaarca.arca.ArcaGateway;
 import com.facturaarca.arca.ResultadoAutorizacionArca;
 import com.facturaarca.dto.FacturaVentaDTO;
 import com.facturaarca.dto.FacturaVentaDetalleDTO;
@@ -31,6 +32,7 @@ import com.facturaarca.repository.UsuarioRepository;
 import com.facturaarca.util.FormatoComprobante;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.AuditorAware;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
@@ -38,6 +40,8 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Date;
@@ -60,18 +64,19 @@ public class FacturaService {
     private final ClienteRepository clienteRepository;
     private final ListaPrecioArticuloRepository listaPrecioArticuloRepository;
     private final UsuarioRepository usuarioRepository;
-    private final ArcaService arcaService;
+    private final AuditorAware<Usuario> auditorAware;
+    private final ArcaGateway arcaGateway;
     private final PlatformTransactionManager transactionManager;
 
     private record CriterioBusqueda(Long id, Integer puntoVenta, Long numero, boolean soloSinNumero) {}
     private record ClaveDetalle(Long listaPrecioArticuloId, double bonificacion, String descripcion) {}
 
-    private static void validarFiltros(LocalDate fechaDesde, LocalDate fechaHasta, Double montoMinimo) {
+    private static void validarFiltros(LocalDate fechaDesde, LocalDate fechaHasta, BigDecimal montoMinimo) {
         if (fechaDesde != null && fechaHasta != null && fechaDesde.isAfter(fechaHasta)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     "La fecha desde no puede ser posterior a la fecha hasta");
         }
-        if (montoMinimo != null && (Double.isNaN(montoMinimo) || Double.isInfinite(montoMinimo) || montoMinimo < 0)) {
+        if (montoMinimo != null && montoMinimo.compareTo(BigDecimal.ZERO) < 0) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     "El monto mínimo no puede ser negativo");
         }
@@ -109,7 +114,7 @@ public class FacturaService {
 
     @Transactional(readOnly = true)
     public List<FacturaVentaReporteDTO> buscarFacturasParaReporte(
-            LocalDate fechaDesde, LocalDate fechaHasta, EstadoFactura estado, Double montoMinimo,
+            LocalDate fechaDesde, LocalDate fechaHasta, EstadoFactura estado, BigDecimal montoMinimo,
             Long clienteId, String busqueda, Boolean informadaArca) {
         validarFiltros(fechaDesde, fechaHasta, montoMinimo);
         CriterioBusqueda c = parsearCriterioBusqueda(busqueda);
@@ -120,7 +125,7 @@ public class FacturaService {
 
     @Transactional(readOnly = true)
     public RespuestaPaginadaDTO<FacturaVentaListadoDTO> buscarFacturasPaginadas(
-            LocalDate fechaDesde, LocalDate fechaHasta, EstadoFactura estado, Double montoMinimo,
+            LocalDate fechaDesde, LocalDate fechaHasta, EstadoFactura estado, BigDecimal montoMinimo,
             Long clienteId, String busqueda, Boolean informadaArca,
             int pagina, int tamanio) {
         validarFiltros(fechaDesde, fechaHasta, montoMinimo);
@@ -315,7 +320,7 @@ public class FacturaService {
         Long id = facturaPreparada.getId();
         ResultadoAutorizacionArca resultadoArca;
         try {
-            resultadoArca = arcaService.solicitarAutorizacion(facturaPreparada);
+            resultadoArca = arcaGateway.solicitarAutorizacion(facturaPreparada);
         } catch (Exception ex) {
             log.error("Error inesperado al solicitar autorización ARCA para factura {}: {}", id, ex.getMessage(), ex);
             revertirEnProcesoSiFalla(id, "No se pudo completar la comunicación con ARCA", tx);
@@ -395,8 +400,16 @@ public class FacturaService {
                         .map(this::convertirAFacturaVentaDetalleDTO)
                         .toList();
 
-        double importeNeto = detalles.stream().mapToDouble(FacturaVentaDetalleDTO::getImporteNeto).sum();
-        double importeIva = detalles.stream().mapToDouble(FacturaVentaDetalleDTO::getImporteIva).sum();
+        BigDecimal importeNeto = detalles.stream()
+                .map(FacturaVentaDetalleDTO::getImporteNeto)
+                .filter(Objects::nonNull)
+                .reduce(BigDecimal.ZERO, BigDecimal::add)
+                .setScale(2, RoundingMode.HALF_UP);
+        BigDecimal importeIva = detalles.stream()
+                .map(FacturaVentaDetalleDTO::getImporteIva)
+                .filter(Objects::nonNull)
+                .reduce(BigDecimal.ZERO, BigDecimal::add)
+                .setScale(2, RoundingMode.HALF_UP);
 
         Cliente cliente = factura.getCliente();
         CondicionIva condicionIva = factura.getCondicionIva();
@@ -420,8 +433,8 @@ public class FacturaService {
                 .tipoMonedaId(tipoMoneda != null ? tipoMoneda.getId() : null)
                 .tipoMoneda(tipoMoneda != null ? tipoMoneda.getDenominacion() : "")
                 .tipoMonedaSimbolo(tipoMoneda != null ? tipoMoneda.getSimbolo() : "")
-                .importeNeto(redondear(importeNeto))
-                .importeIva(redondear(importeIva))
+                .importeNeto(importeNeto)
+                .importeIva(importeIva)
                 .importeTotal(factura.getImporteTotal())
                 .importeCobrado(factura.getImporteCobrado())
                 .importeSaldo(factura.getImporteSaldo())
@@ -539,7 +552,7 @@ public class FacturaService {
     }
 
     private void validarImporteTotalPositivo(FacturaVenta factura) {
-        if (factura.getImporteTotal() <= 0) {
+        if (factura.getImporteTotal() == null || factura.getImporteTotal().compareTo(BigDecimal.ZERO) <= 0) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     "El importe total de la factura debe ser mayor a cero");
         }
@@ -617,8 +630,9 @@ public class FacturaService {
     }
 
     private Usuario obtenerUsuarioParaAuditoria() {
-        return usuarioRepository.findById(1L)
-                .orElseGet(() -> usuarioRepository.findAll().stream().findFirst().orElse(null));
+        return auditorAware.getCurrentAuditor()
+                .orElseGet(() -> usuarioRepository.findById(1L)
+                        .orElseGet(() -> usuarioRepository.findAll().stream().findFirst().orElse(null)));
     }
 
     private static String formatearNumeroComprobante(FacturaVenta factura) {
@@ -627,9 +641,5 @@ public class FacturaService {
         }
         int ptoVta = (factura.getPuntoVenta() != null) ? factura.getPuntoVenta().getNumero() : 1;
         return FormatoComprobante.formatearNumeroComprobante(ptoVta, factura.getNumero());
-    }
-
-    private static double redondear(double valor) {
-        return Math.round(valor * 100.0) / 100.0;
     }
 }

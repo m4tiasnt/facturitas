@@ -17,7 +17,7 @@ public class Articulo extends AuditoriaApp {
     @Column(nullable = false)
     private String denominacion;
 
-    @Column(nullable = false)
+    @Column(nullable = false, unique = true)
     @EqualsAndHashCode.Include
     private String codigo;
 

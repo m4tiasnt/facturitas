@@ -25,6 +25,7 @@ import org.springframework.stereotype.Service;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.math.BigDecimal;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -45,7 +46,7 @@ public class ReporteService {
      * Genera el reporte Excel en memoria retornando los bytes listos para descarga HTTP.
      */
     public byte[] generarReporteExcelBytes(
-            LocalDate fechaDesde, LocalDate fechaHasta, EstadoFactura estado, Double montoMinimo,
+            LocalDate fechaDesde, LocalDate fechaHasta, EstadoFactura estado, BigDecimal montoMinimo,
             Long clienteId, String busqueda, Boolean informadaArca) throws IOException {
         List<FacturaVentaReporteDTO> facturas = facturaService.buscarFacturasParaReporte(
                 fechaDesde, fechaHasta, estado, montoMinimo, clienteId, busqueda, informadaArca);
@@ -92,7 +93,7 @@ public class ReporteService {
                 row.createCell(4).setCellValue(limpiar(formatearPuntoVenta(f)));
 
                 Cell totalCell = row.createCell(5);
-                totalCell.setCellValue(f.getImporteTotal());
+                totalCell.setCellValue(f.getImporteTotal() != null ? f.getImporteTotal().doubleValue() : 0.0);
                 totalCell.setCellStyle(currencyStyle);
 
                 row.createCell(6).setCellValue(f.getCantidadItems() != null ? f.getCantidadItems() : 0);
@@ -113,7 +114,7 @@ public class ReporteService {
      * Genera el reporte PDF en memoria retornando los bytes listos para descarga HTTP.
      */
     public byte[] generarReportePdfBytes(
-            LocalDate fechaDesde, LocalDate fechaHasta, EstadoFactura estado, Double montoMinimo,
+            LocalDate fechaDesde, LocalDate fechaHasta, EstadoFactura estado, BigDecimal montoMinimo,
             Long clienteId, String busqueda, Boolean informadaArca) throws IOException {
         List<FacturaVentaReporteDTO> facturas = facturaService.buscarFacturasParaReporte(
                 fechaDesde, fechaHasta, estado, montoMinimo, clienteId, busqueda, informadaArca);
@@ -175,7 +176,8 @@ public class ReporteService {
                     String clienteTxt = factura.getClienteDenominacion() != null ? factura.getClienteDenominacion() : "Consumidor Final";
                     String condIvaTxt = factura.getCondicionIva() != null ? factura.getCondicionIva() : "—";
                     String ptoVtaTxt = formatearPuntoVenta(factura);
-                    String totalTxt = "$ " + String.format(formatoArgentino, "%,.2f", factura.getImporteTotal());
+                    BigDecimal totalVal = factura.getImporteTotal() != null ? factura.getImporteTotal() : BigDecimal.ZERO;
+                    String totalTxt = "$ " + String.format(formatoArgentino, "%,.2f", totalVal);
                     String itemsTxt = factura.getCantidadItems() != null ? factura.getCantidadItems().toString() : "0";
                     String estadoTxt = factura.getEstado() != null ? factura.getEstado().name() : "";
 

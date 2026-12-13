@@ -9,6 +9,7 @@ import jakarta.persistence.PersistenceContext;
 import jakarta.persistence.TypedQuery;
 import org.springframework.stereotype.Repository;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.Date;
@@ -26,7 +27,7 @@ public class FacturaRepository {
      * Versión sin paginación para los reportes PDF/Excel.
      */
     public List<FacturaVentaReporteDTO> buscarFacturasFiltradas(
-            LocalDate fechaDesde, LocalDate fechaHasta, EstadoFactura estado, Double montoMinimo,
+            LocalDate fechaDesde, LocalDate fechaHasta, EstadoFactura estado, BigDecimal montoMinimo,
             Long clienteId, Long idBuscado, Integer puntoVentaBuscado, Long numeroBuscado,
             boolean soloSinNumero, Boolean informadaArca) {
         StringBuilder jpql = buildSelectJpql(FacturaVentaReporteDTO.class.getName());
@@ -44,7 +45,7 @@ public class FacturaRepository {
      * Versión paginada para el listado de la UI.
      */
     public RespuestaPaginadaDTO<FacturaVentaListadoDTO> buscarFacturasPaginadas(
-            LocalDate fechaDesde, LocalDate fechaHasta, EstadoFactura estado, Double montoMinimo,
+            LocalDate fechaDesde, LocalDate fechaHasta, EstadoFactura estado, BigDecimal montoMinimo,
             Long clienteId, Long idBuscado, Integer puntoVentaBuscado, Long numeroBuscado,
             boolean soloSinNumero, Boolean informadaArca,
             int pagina, int tamanio) {
@@ -102,7 +103,7 @@ public class FacturaRepository {
     }
 
     private void appendFiltros(StringBuilder jpql, Map<String, Object> parametros,
-                               LocalDate fechaDesde, LocalDate fechaHasta, EstadoFactura estado, Double montoMinimo,
+                               LocalDate fechaDesde, LocalDate fechaHasta, EstadoFactura estado, BigDecimal montoMinimo,
                                Long clienteId, Long idBuscado, Integer puntoVentaBuscado, Long numeroBuscado,
                                boolean soloSinNumero, Boolean informadaArca) {
         ZoneId zona = ZoneId.systemDefault();
@@ -118,7 +119,7 @@ public class FacturaRepository {
             jpql.append("AND f.estado = :estado ");
             parametros.put("estado", estado);
         }
-        if (montoMinimo != null && montoMinimo > 0) {
+        if (montoMinimo != null && montoMinimo.compareTo(BigDecimal.ZERO) > 0) {
             jpql.append("AND f.importeTotal >= :montoMinimo ");
             parametros.put("montoMinimo", montoMinimo);
         }

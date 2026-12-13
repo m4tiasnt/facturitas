@@ -7,6 +7,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.math.BigDecimal;
 import java.util.Date;
 
 /**
@@ -27,7 +28,7 @@ public class FacturaVentaReporteDTO {
     private String condicionIva;
     private Integer puntoVentaNumero;
     private String puntoVentaDescripcion;
-    private double importeTotal;
+    private BigDecimal importeTotal;
     private Long cantidadItems;
     private EstadoFactura estado;
 }

@@ -1,5 +1,6 @@
 package com.facturaarca.entities;
 
+import com.facturaarca.enums.RolUsuario;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -14,11 +15,12 @@ import lombok.*;
 @ToString(callSuper = true)
 public class Usuario extends EntityId {
 
-    @Column(nullable = false)
+    @Column(nullable = false, unique = true)
     @EqualsAndHashCode.Include
     private String usuario;
 
     @Column(nullable = false)
+    @ToString.Exclude
     private String clave;
 
     @Column(nullable = false)
@@ -26,4 +28,15 @@ public class Usuario extends EntityId {
 
     @Column(nullable = false)
     private String apellido;
+
+    @Column(unique = true)
+    private String email;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private RolUsuario rol;
+
+    @Column(nullable = false)
+    @Builder.Default
+    private boolean activo = true;
 }

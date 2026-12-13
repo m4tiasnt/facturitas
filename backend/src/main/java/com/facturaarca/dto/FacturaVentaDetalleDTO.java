@@ -6,6 +6,8 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.math.BigDecimal;
+
 /**
  * Representa cada detalle de una factura. Suele estar dentro
  * de un objeto FacturaVentaDTO.
@@ -25,9 +27,9 @@ public class FacturaVentaDetalleDTO {
     private String listaPrecio;
     private String descripcion;
     private double cantidad;
-    private double precioUnitario;
+    private BigDecimal precioUnitario;
     private double porcentajeBonificacion;
-    private double importeNeto;
-    private double importeIva;
-    private double importeSubtotal;
+    private BigDecimal importeNeto;
+    private BigDecimal importeIva;
+    private BigDecimal importeSubtotal;
 }

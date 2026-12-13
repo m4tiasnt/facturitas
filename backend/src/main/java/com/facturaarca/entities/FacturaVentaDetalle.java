@@ -3,6 +3,9 @@ package com.facturaarca.entities;
 import jakarta.persistence.*;
 import lombok.*;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+
 @Entity
 @Table(name = "factura_venta_detalle", schema = "model")
 @Getter
@@ -14,6 +17,9 @@ import lombok.*;
 @ToString(callSuper = true)
 public class FacturaVentaDetalle extends EntityId {
 
+    private static final BigDecimal DIVISOR_IVA_21 = new BigDecimal("1.21");
+    private static final BigDecimal CIEN = new BigDecimal("100");
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "factura_venta_id", nullable = false)
     @ToString.Exclude
@@ -21,6 +27,7 @@ public class FacturaVentaDetalle extends EntityId {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "lista_precio_articulo_id", nullable = false)
+    @ToString.Exclude
     private ListaPrecioArticulo listaPrecioArticulo;
 
     private String descripcion;
@@ -28,35 +35,49 @@ public class FacturaVentaDetalle extends EntityId {
     @Column(nullable = false)
     private double cantidad;
 
-    @Column(nullable = false)
-    private double precioUnitario;
+    @Column(name = "precio_unitario", nullable = false, precision = 14, scale = 2)
+    private BigDecimal precioUnitario;
 
+    @Column(name = "porcentaje_bonificacion")
     private double porcentajeBonificacion;
 
-    private double importeNeto;
+    @Column(name = "importe_neto", precision = 14, scale = 2)
+    private BigDecimal importeNeto;
 
-    private double importeIva;
+    @Column(name = "importe_iva", precision = 14, scale = 2)
+    private BigDecimal importeIva;
 
-    @Column(nullable = false)
-    private double importeSubtotal;
+    @Column(name = "importe_subtotal", nullable = false, precision = 14, scale = 2)
+    private BigDecimal importeSubtotal;
 
     public void calcularImportes() {
         double cant = this.cantidad > 0 ? this.cantidad : 1.0;
         this.cantidad = cant;
 
-        if (this.precioUnitario <= 0 && this.listaPrecioArticulo != null) {
+        if ((this.precioUnitario == null || this.precioUnitario.compareTo(BigDecimal.ZERO) <= 0)
+                && this.listaPrecioArticulo != null) {
             this.precioUnitario = this.listaPrecioArticulo.getPrecioVenta();
         }
+        BigDecimal precio = this.precioUnitario != null
+                ? this.precioUnitario.setScale(2, RoundingMode.HALF_UP)
+                : BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP);
+        this.precioUnitario = precio;
 
         double bonif = this.porcentajeBonificacion > 0 ? this.porcentajeBonificacion : 0.0;
         this.porcentajeBonificacion = bonif;
 
-        double subtotal = cant * this.precioUnitario * (1.0 - (bonif / 100.0));
-        double subtotalRedondeado = Math.round(subtotal * 100.0) / 100.0;
-        double neto = Math.round((subtotalRedondeado / 1.21) * 100.0) / 100.0;
-        double iva = Math.round((subtotalRedondeado - neto) * 100.0) / 100.0;
+        BigDecimal factorDescuento = BigDecimal.ONE.subtract(
+                BigDecimal.valueOf(bonif).divide(CIEN, 6, RoundingMode.HALF_UP));
 
-        this.importeSubtotal = subtotalRedondeado;
+        BigDecimal subtotal = BigDecimal.valueOf(cant)
+                .multiply(precio)
+                .multiply(factorDescuento)
+                .setScale(2, RoundingMode.HALF_UP);
+
+        BigDecimal neto = subtotal.divide(DIVISOR_IVA_21, 2, RoundingMode.HALF_UP);
+        BigDecimal iva = subtotal.subtract(neto).setScale(2, RoundingMode.HALF_UP);
+
+        this.importeSubtotal = subtotal;
         this.importeNeto = neto;
         this.importeIva = iva;
     }

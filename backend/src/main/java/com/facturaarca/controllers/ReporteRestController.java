@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.io.IOException;
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -34,7 +35,7 @@ public class ReporteRestController {
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fechaDesde,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fechaHasta,
             @RequestParam(required = false) EstadoFactura estado,
-            @RequestParam(required = false) Double montoMinimo,
+            @RequestParam(required = false) BigDecimal montoMinimo,
             @RequestParam(required = false) Long clienteId,
             @RequestParam(required = false) String busqueda,
             @RequestParam(required = false) Boolean informadaArca) throws IOException {
@@ -57,7 +58,7 @@ public class ReporteRestController {
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fechaDesde,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fechaHasta,
             @RequestParam(required = false) EstadoFactura estado,
-            @RequestParam(required = false) Double montoMinimo,
+            @RequestParam(required = false) BigDecimal montoMinimo,
             @RequestParam(required = false) Long clienteId,
             @RequestParam(required = false) String busqueda,
             @RequestParam(required = false) Boolean informadaArca) throws IOException {
