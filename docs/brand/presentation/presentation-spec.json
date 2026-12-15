@@ -1,0 +1,62 @@
+{
+  "brand": "Facturitas",
+  "tagline": "Facturación electrónica con ARCA, sin fricción",
+  "brief": "Argentine electronic invoicing and commercial management web platform integrated directly with ARCA / AFIP (Factura A/B/C, Notas de Crédito/Débito, Presupuestos, stock, and cuentas corrientes) for monotributistas and small PyMEs. The identity pairs Facturitas's warm Argentine medialuna pun with the calm, architectural Estudio Verde workspace.",
+  "adjectives": [
+    "calm",
+    "precise",
+    "trustworthy",
+    "warm",
+    "Argentine",
+    "fintech-modern"
+  ],
+  "criteria": "Mask-free pure vector geometry; unmistakable medialuna silhouette down to 16 px; seamless single-family Switzer typography aligned with Estudio Verde (#132520, #0F6B54, #5FD1A8); works in one colour on invoice PDFs and reversed on dark UI.",
+  "industry": "saas",
+  "mockups": [
+    "website",
+    "favicon-tab",
+    "app-icon",
+    "readme",
+    "business-card",
+    "social"
+  ],
+  "nav": [
+    "Resumen",
+    "Comprobantes",
+    "Presupuestos",
+    "Clientes"
+  ],
+  "brand_color": "#0F6B54",
+  "tile_color": "#132520",
+  "greyscale": false,
+  "final": true,
+  "designer": "Antigravity Logo Design",
+  "round": 3,
+  "concepts": [
+    {
+      "name": "Medialuna Geométrica · Switzer",
+      "symbol": "../facturitas-symbol.svg",
+      "lockup": "../facturitas-horizontal-light.svg",
+      "stacked": "../facturitas-stacked-light.svg",
+      "avatar": "../web-icons/facturitas-app-icon.svg",
+      "symbol_on_tile": "../facturitas-symbol-dark.svg",
+      "lockup_on_tile": "../facturitas-horizontal-dark.svg",
+      "stacked_on_tile": "../facturitas-stacked-dark.svg",
+      "symbol_on_dark": "../facturitas-symbol-dark.svg",
+      "lockup_on_dark": "../facturitas-horizontal-dark.svg",
+      "stacked_on_dark": "../facturitas-stacked-dark.svg",
+      "idea": "A grounded, three-segment geometric medialuna with crisp 30° architectural channels paired with custom-kerned, outlined Switzer Bold typography.",
+      "rationale": [
+        "Elevates Facturitas's unmistakable Argentine pastry pun into a mask-free, near-square symbol built from exact circular arcs and 30° channels",
+        "Unifies the wordmark natively with Estudio Verde's Switzer Bold typeface, optically hand-kerned and converted to pure vector paths",
+        "Ships with a dedicated 16–24 px small-size cut (wider 20-unit channels) and a ~3% optically thinned dark-surface variant to prevent irradiation on the #132520 rail"
+      ]
+    }
+  ],
+  "recommendation": "Approved final brand direction: Medialuna Geométrica paired with outlined Switzer Bold in the Estudio Verde palette.",
+  "next_steps": [
+    "Wire facturitas-horizontal-dark.svg / facturitas-symbol-dark.svg into BrandLogo.tsx for the #132520 sidebar and login screen",
+    "Copy web-icons/ assets (favicon.svg, favicon.ico, apple-touch-icon.png, icon-192.png, icon-512.png, site.webmanifest) into frontend/public/ and add head-snippet.html tags to frontend/index.html",
+    "Run a formal trademark & reverse-image search in INPI Argentina before public launch"
+  ]
+}
