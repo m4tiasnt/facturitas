@@ -5,6 +5,7 @@ import com.facturaarca.entities.Usuario;
 import com.facturaarca.enums.RolUsuario;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -15,6 +16,7 @@ import java.util.Optional;
 @Repository
 public interface UsuarioRepository extends JpaRepository<Usuario, Long> {
 
+    @EntityGraph(attributePaths = {"puntoVentaDefault", "listaPrecioDefault"})
     Optional<Usuario> findByUsuario(String usuario);
 
     boolean existsByUsuario(String usuario);
@@ -28,8 +30,9 @@ public interface UsuarioRepository extends JpaRepository<Usuario, Long> {
     boolean existsByEmailIgnoreCaseAndIdNot(String email, Long id);
 
     @Query(
-        value = "SELECT new com.facturaarca.dto.UsuarioDTO(u.id, u.usuario, u.nombre, u.apellido, u.email, u.rol, u.activo) " +
-                "FROM Usuario u " +
+        value = "SELECT new com.facturaarca.dto.UsuarioDTO(" +
+                "u.id, u.usuario, u.nombre, u.apellido, u.email, u.rol, u.activo, pv.id, lp.id) " +
+                "FROM Usuario u LEFT JOIN u.puntoVentaDefault pv LEFT JOIN u.listaPrecioDefault lp " +
                 "WHERE (:busqueda = '' " +
                 "   OR LOWER(u.usuario) LIKE LOWER(CONCAT('%', :busqueda, '%')) ESCAPE '!' " +
                 "   OR LOWER(u.nombre) LIKE LOWER(CONCAT('%', :busqueda, '%')) ESCAPE '!' " +

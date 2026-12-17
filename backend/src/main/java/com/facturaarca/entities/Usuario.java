@@ -39,4 +39,14 @@ public class Usuario extends EntityId {
     @Column(nullable = false)
     @Builder.Default
     private boolean activo = true;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "punto_venta_default_id")
+    @ToString.Exclude
+    private PuntoVenta puntoVentaDefault;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "lista_precio_default_id")
+    @ToString.Exclude
+    private ListaPrecio listaPrecioDefault;
 }

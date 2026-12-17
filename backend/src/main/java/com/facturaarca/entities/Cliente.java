@@ -35,4 +35,9 @@ public class Cliente extends AuditoriaApp {
     @JoinColumn(name = "condicion_iva_id")
     @ToString.Exclude
     private CondicionIva condicionIva;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "lista_precio_default_id")
+    @ToString.Exclude
+    private ListaPrecio listaPrecioDefault;
 }

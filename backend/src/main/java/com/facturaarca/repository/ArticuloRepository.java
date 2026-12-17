@@ -20,6 +20,10 @@ public interface ArticuloRepository extends JpaRepository<Articulo, Long> {
 
     long countByFechaBajaIsNull();
 
+    @Query("SELECT COUNT(a.id) FROM Articulo a " +
+           "WHERE a.fechaBaja IS NULL AND a.controlaStock = true AND a.stockActual <= a.stockMinimo")
+    long countStockBajo();
+
     boolean existsByCodigoIgnoreCase(String codigo);
 
     boolean existsByCodigoIgnoreCaseAndIdNot(String codigo, Long id);
@@ -34,6 +38,7 @@ public interface ArticuloRepository extends JpaRepository<Articulo, Long> {
                 "WHERE (:incluirInactivos = true OR a.fechaBaja IS NULL) " +
                 "AND (:rubroId IS NULL OR a.rubro.id = :rubroId) " +
                 "AND (:marcaId IS NULL OR a.marca.id = :marcaId) " +
+                "AND (:soloStockBajo = false OR (a.controlaStock = true AND a.stockActual <= a.stockMinimo)) " +
                 "AND (:busqueda = '' " +
                 "     OR LOWER(a.codigo) LIKE LOWER(CONCAT('%', :busqueda, '%')) ESCAPE '!' " +
                 "     OR LOWER(a.denominacion) LIKE LOWER(CONCAT('%', :busqueda, '%')) ESCAPE '!') " +
@@ -42,6 +47,7 @@ public interface ArticuloRepository extends JpaRepository<Articulo, Long> {
                 "WHERE (:incluirInactivos = true OR a.fechaBaja IS NULL) " +
                 "AND (:rubroId IS NULL OR a.rubro.id = :rubroId) " +
                 "AND (:marcaId IS NULL OR a.marca.id = :marcaId) " +
+                "AND (:soloStockBajo = false OR (a.controlaStock = true AND a.stockActual <= a.stockMinimo)) " +
                 "AND (:busqueda = '' " +
                 "     OR LOWER(a.codigo) LIKE LOWER(CONCAT('%', :busqueda, '%')) ESCAPE '!' " +
                 "     OR LOWER(a.denominacion) LIKE LOWER(CONCAT('%', :busqueda, '%')) ESCAPE '!')"
@@ -50,16 +56,14 @@ public interface ArticuloRepository extends JpaRepository<Articulo, Long> {
             @Param("busqueda") String busqueda,
             @Param("rubroId") Long rubroId,
             @Param("marcaId") Long marcaId,
+            @Param("soloStockBajo") boolean soloStockBajo,
             @Param("incluirInactivos") boolean incluirInactivos,
             Pageable pageable);
 
-    /**
-     * Busca artículos activos por código, denominación o marca, devolviendo
-     * aquellos que tengan precio vigente en la lista indicada.
-     */
     @Query("SELECT DISTINCT new com.facturaarca.dto.ArticuloPrecioDTO(" +
             "a.id, a.codigo, a.denominacion, COALESCE(m.denominacion, ''), " +
-            "lpa.precioVenta, lpa.id, lp.id, lp.denominacion) " +
+            "lpa.precioVenta, lpa.id, lp.id, lp.denominacion, " +
+            "a.tipo, a.controlaStock, a.stockActual, a.stockMinimo, a.unidadMedida, a.alicuotaIva) " +
             "FROM Articulo a " +
             "LEFT JOIN a.marca m " +
             "JOIN ListaPrecioArticulo lpa ON lpa.articulo.id = a.id " +
@@ -71,22 +75,19 @@ public interface ArticuloRepository extends JpaRepository<Articulo, Long> {
             "   OR LOWER(COALESCE(m.denominacion, '')) LIKE LOWER(CONCAT('%', :q, '%')) ESCAPE '!') " +
             "ORDER BY a.denominacion")
     List<ArticuloPrecioDTO> buscarPorTermino(@Param("q") String q,
-                                               @Param("listaPrecioId") Long listaPrecioId,
-                                               Pageable pageable);
+                                             @Param("listaPrecioId") Long listaPrecioId,
+                                             Pageable pageable);
 
-    /**
-     * Búsqueda paginada (LIMIT/OFFSET) de artículos para el Explorer modal.
-     * Filtra por lista de precios y opcionalmente por código y/o denominación/marca.
-     */
     @Query(
         value = "SELECT new com.facturaarca.dto.ArticuloPrecioDTO(" +
                 "a.id, a.codigo, a.denominacion, COALESCE(m.denominacion, ''), " +
-                "lpa.precioVenta, lpa.id, lp.id, lp.denominacion) " +
+                "lpa.precioVenta, lpa.id, lp.id, lp.denominacion, " +
+                "a.tipo, a.controlaStock, a.stockActual, a.stockMinimo, a.unidadMedida, a.alicuotaIva) " +
                 "FROM Articulo a " +
                 "LEFT JOIN a.marca m " +
                 "JOIN ListaPrecioArticulo lpa ON lpa.articulo.id = a.id " +
                 "JOIN lpa.listaPrecio lp " +
-                "WHERE a.fechaBaja IS NULL AND lpa.fechaBaja IS NULL " +
+                "WHERE a.fechaBaja IS NULL AND lpa.fechaBaja IS NULL AND lp.fechaBaja IS NULL " +
                 "AND lp.id = :listaPrecioId " +
                 "AND (:codigo = '' OR LOWER(a.codigo) LIKE LOWER(CONCAT('%', :codigo, '%')) ESCAPE '!') " +
                 "AND (:termino = '' OR LOWER(a.denominacion) LIKE LOWER(CONCAT('%', :termino, '%')) ESCAPE '!' " +
@@ -97,7 +98,7 @@ public interface ArticuloRepository extends JpaRepository<Articulo, Long> {
                 "LEFT JOIN a.marca m " +
                 "JOIN ListaPrecioArticulo lpa ON lpa.articulo.id = a.id " +
                 "JOIN lpa.listaPrecio lp " +
-                "WHERE a.fechaBaja IS NULL AND lpa.fechaBaja IS NULL " +
+                "WHERE a.fechaBaja IS NULL AND lpa.fechaBaja IS NULL AND lp.fechaBaja IS NULL " +
                 "AND lp.id = :listaPrecioId " +
                 "AND (:codigo = '' OR LOWER(a.codigo) LIKE LOWER(CONCAT('%', :codigo, '%')) ESCAPE '!') " +
                 "AND (:termino = '' OR LOWER(a.denominacion) LIKE LOWER(CONCAT('%', :termino, '%')) ESCAPE '!' " +

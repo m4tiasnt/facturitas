@@ -22,11 +22,11 @@ public interface ClienteRepository extends JpaRepository<Cliente, Long> {
 
     boolean existsByCuitCuilAndIdNot(String cuitCuil, Long id);
 
-    @EntityGraph(attributePaths = {"contacto", "domicilio", "condicionIva"})
+    @EntityGraph(attributePaths = {"contacto", "domicilio", "condicionIva", "listaPrecioDefault"})
     @Query("SELECT c FROM Cliente c WHERE c.id = :id")
     Optional<Cliente> buscarDetallePorId(@Param("id") Long id);
 
-    @EntityGraph(attributePaths = {"contacto", "domicilio", "condicionIva"})
+    @EntityGraph(attributePaths = {"contacto", "domicilio", "condicionIva", "listaPrecioDefault"})
     @Query(
         value = "SELECT c FROM Cliente c " +
                 "WHERE (:incluirInactivos = true OR c.fechaBaja IS NULL) " +
@@ -48,13 +48,14 @@ public interface ClienteRepository extends JpaRepository<Cliente, Long> {
             @Param("incluirInactivos") boolean incluirInactivos,
             Pageable pageable);
 
-    @Query("SELECT new com.facturaarca.dto.ClienteDTO(c.id, c.cuitCuil, c.denominacion, ci.id, ci.denominacion) " +
-           "FROM Cliente c LEFT JOIN c.condicionIva ci WHERE c.fechaBaja IS NULL ORDER BY c.denominacion ASC")
+    @Query("SELECT new com.facturaarca.dto.ClienteDTO(c.id, c.cuitCuil, c.denominacion, ci.id, ci.denominacion, lp.id, lp.denominacion) " +
+           "FROM Cliente c LEFT JOIN c.condicionIva ci LEFT JOIN c.listaPrecioDefault lp " +
+           "WHERE c.fechaBaja IS NULL ORDER BY c.denominacion ASC")
     List<ClienteDTO> listarActivos();
 
     @Query(
-        value = "SELECT new com.facturaarca.dto.ClienteDTO(c.id, c.cuitCuil, c.denominacion, ci.id, ci.denominacion) " +
-                "FROM Cliente c LEFT JOIN c.condicionIva ci WHERE c.fechaBaja IS NULL AND " +
+        value = "SELECT new com.facturaarca.dto.ClienteDTO(c.id, c.cuitCuil, c.denominacion, ci.id, ci.denominacion, lp.id, lp.denominacion) " +
+                "FROM Cliente c LEFT JOIN c.condicionIva ci LEFT JOIN c.listaPrecioDefault lp WHERE c.fechaBaja IS NULL AND " +
                 "(:razonSocial = '' OR LOWER(c.denominacion) LIKE LOWER(CONCAT('%', :razonSocial, '%')) ESCAPE '!') AND " +
                 "(:cuit = '' OR c.cuitCuil LIKE CONCAT('%', :cuit, '%') ESCAPE '!' OR " +
                 " (:cuitSinGuiones <> '' AND REPLACE(c.cuitCuil, '-', '') LIKE CONCAT('%', :cuitSinGuiones, '%') ESCAPE '!'))",

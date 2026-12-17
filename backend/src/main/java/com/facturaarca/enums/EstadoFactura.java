@@ -20,7 +20,7 @@ public enum EstadoFactura {
     }
 
     public boolean esAnulable() {
-        return this == BORRADOR || this == RECHAZADA || this == AUTORIZADA;
+        return this == BORRADOR || this == RECHAZADA;
     }
 
     public boolean esEliminable() {

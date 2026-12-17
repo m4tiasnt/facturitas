@@ -19,6 +19,19 @@ public interface ListaPrecioArticuloRepository extends JpaRepository<ListaPrecio
     @EntityGraph(attributePaths = {"listaPrecio"})
     List<ListaPrecioArticulo> findByArticuloIdOrderByIdAsc(Long articuloId);
 
+    @EntityGraph(attributePaths = {"articulo", "articulo.rubro", "articulo.marca", "listaPrecio"})
+    @Query("SELECT lpa FROM ListaPrecioArticulo lpa " +
+           "JOIN lpa.articulo a " +
+           "WHERE lpa.fechaBaja IS NULL AND a.fechaBaja IS NULL " +
+           "AND lpa.listaPrecio.id = :listaPrecioId " +
+           "AND (:rubroId IS NULL OR a.rubro.id = :rubroId) " +
+           "AND (:marcaId IS NULL OR a.marca.id = :marcaId) " +
+           "ORDER BY a.denominacion ASC")
+    List<ListaPrecioArticulo> buscarActivosPorListaYFiltros(
+            @Param("listaPrecioId") Long listaPrecioId,
+            @Param("rubroId") Long rubroId,
+            @Param("marcaId") Long marcaId);
+
     @Query("SELECT new com.facturaarca.dto.ListaPrecioArticuloDTO(" +
            "   lpa.id, lp.id, lp.denominacion, lpa.precioVenta) " +
            "FROM ListaPrecioArticulo lpa " +
