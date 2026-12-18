@@ -43,4 +43,7 @@ public class UsuarioCreateRequestDTO {
 
     @Builder.Default
     private Boolean activo = Boolean.TRUE;
+
+    private Long puntoVentaDefaultId;
+    private Long listaPrecioDefaultId;
 }

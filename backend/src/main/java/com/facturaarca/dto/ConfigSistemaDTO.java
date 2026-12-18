@@ -12,6 +12,7 @@ import lombok.NoArgsConstructor;
 public class ConfigSistemaDTO {
 
     private String modoArca;
+    private boolean modoDemo;
     private EmisorDTO emisor;
 
     @Data
@@ -20,8 +21,5 @@ public class ConfigSistemaDTO {
     @AllArgsConstructor
     public static class EmisorDTO {
         private String nombreFantasia;
-        private String razonSocial;
-        private String cuit;
-        private String condicionIva;
     }
 }

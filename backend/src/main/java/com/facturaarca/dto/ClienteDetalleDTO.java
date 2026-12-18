@@ -5,6 +5,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.math.BigDecimal;
 import java.util.Date;
 
 @Data
@@ -17,6 +18,9 @@ public class ClienteDetalleDTO {
     private String denominacion;
     private Long condicionIvaId;
     private String condicionIvaDenominacion;
+    private Long listaPrecioDefaultId;
+    private String listaPrecioDefaultDenominacion;
+    private BigDecimal saldoCuentaCorriente;
     private boolean activo;
     private Date fechaBaja;
     private ContactoDTO contacto;

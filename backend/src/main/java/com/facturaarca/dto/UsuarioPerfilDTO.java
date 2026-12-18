@@ -19,6 +19,8 @@ public class UsuarioPerfilDTO {
     private String apellido;
     private String email;
     private RolUsuario rol;
+    private Long puntoVentaDefaultId;
+    private Long listaPrecioDefaultId;
 
     public static UsuarioPerfilDTO from(CustomUserDetails details) {
         return UsuarioPerfilDTO.builder()
@@ -28,6 +30,8 @@ public class UsuarioPerfilDTO {
                 .apellido(details.getApellido())
                 .email(details.getEmail())
                 .rol(details.getRol())
+                .puntoVentaDefaultId(details.getPuntoVentaDefaultId())
+                .listaPrecioDefaultId(details.getListaPrecioDefaultId())
                 .build();
     }
 }

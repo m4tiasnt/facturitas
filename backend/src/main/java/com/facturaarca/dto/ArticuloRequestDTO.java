@@ -1,6 +1,9 @@
 package com.facturaarca.dto;
 
+import com.facturaarca.enums.TipoArticulo;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.DecimalMax;
+import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
@@ -30,6 +33,25 @@ public class ArticuloRequestDTO {
 
     private Long rubroId;
     private Long marcaId;
+
+    private TipoArticulo tipo;
+    private Boolean controlaStock;
+
+    @DecimalMin(value = "0.000", message = "El stock inicial no puede ser negativo")
+    private BigDecimal stockActual;
+
+    @DecimalMin(value = "0.000", message = "El stock mínimo no puede ser negativo")
+    private BigDecimal stockMinimo;
+
+    @Size(max = 30, message = "La unidad de medida no puede superar los 30 caracteres")
+    private String unidadMedida;
+
+    @DecimalMin(value = "0.00", message = "El costo no puede ser negativo")
+    private BigDecimal costo;
+
+    @DecimalMin(value = "0.00", message = "La alícuota de IVA no puede ser negativa")
+    @DecimalMax(value = "27.00", message = "La alícuota de IVA no puede superar 27%")
+    private BigDecimal alicuotaIva;
 
     @NotNull(message = "La lista de precios del artículo es obligatoria")
     @Builder.Default

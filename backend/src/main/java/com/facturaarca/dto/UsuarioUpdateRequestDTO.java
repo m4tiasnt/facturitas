@@ -33,4 +33,7 @@ public class UsuarioUpdateRequestDTO {
 
     @NotNull(message = "El estado activo es obligatorio")
     private Boolean activo;
+
+    private Long puntoVentaDefaultId;
+    private Long listaPrecioDefaultId;
 }

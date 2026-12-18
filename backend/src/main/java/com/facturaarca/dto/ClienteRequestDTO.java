@@ -28,6 +28,7 @@ public class ClienteRequestDTO {
     private String denominacion;
 
     private Long condicionIvaId;
+    private Long listaPrecioDefaultId;
 
     @Valid
     private ContactoRequestDTO contacto;

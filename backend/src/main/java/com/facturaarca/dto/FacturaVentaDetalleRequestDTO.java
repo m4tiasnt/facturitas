@@ -9,10 +9,8 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-/**
- * Cada detalle que envía el frontend al crear o editar una factura.
- * El precio y los importes los calcula el backend.
- */
+import java.math.BigDecimal;
+
 @Getter
 @Setter
 @NoArgsConstructor
@@ -27,7 +25,14 @@ public class FacturaVentaDetalleRequestDTO {
     @Positive(message = "La cantidad debe ser mayor a 0")
     private double cantidad;
 
+    @DecimalMin(value = "0.01", message = "El precio unitario debe ser mayor a 0")
+    private BigDecimal precioUnitario;
+
     @DecimalMin(value = "0.0", message = "El porcentaje de bonificación no puede ser negativo")
     @DecimalMax(value = "100.0", message = "El porcentaje de bonificación no puede superar 100")
     private Double porcentajeBonificacion;
+
+    @DecimalMin(value = "0.00", message = "La alícuota de IVA no puede ser negativa")
+    @DecimalMax(value = "27.00", message = "La alícuota de IVA no puede superar 27%")
+    private BigDecimal alicuotaIva;
 }

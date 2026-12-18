@@ -1,5 +1,6 @@
 package com.facturaarca.dto;
 
+import com.facturaarca.enums.TipoArticulo;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -8,10 +9,6 @@ import lombok.Setter;
 
 import java.math.BigDecimal;
 
-/**
- * Representa cada detalle de una factura. Suele estar dentro
- * de un objeto FacturaVentaDTO.
- */
 @Getter
 @Setter
 @NoArgsConstructor
@@ -29,7 +26,12 @@ public class FacturaVentaDetalleDTO {
     private double cantidad;
     private BigDecimal precioUnitario;
     private double porcentajeBonificacion;
+    private BigDecimal alicuotaIva;
     private BigDecimal importeNeto;
     private BigDecimal importeIva;
     private BigDecimal importeSubtotal;
+    private boolean controlaStock;
+    private TipoArticulo articuloTipo;
+    private BigDecimal stockActual;
+    private String unidadMedida;
 }

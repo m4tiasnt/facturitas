@@ -1,5 +1,8 @@
 package com.facturaarca.dto;
 
+import com.facturaarca.enums.ConceptoFactura;
+import com.facturaarca.enums.CondicionVenta;
+import com.facturaarca.enums.TipoComprobante;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
@@ -8,13 +11,10 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Datos de cabecera y detalles para crear o editar una factura.
- * El estado, el número y la fecha de emisión los maneja el backend.
- */
 @Getter
 @Setter
 @NoArgsConstructor
@@ -26,6 +26,13 @@ public class FacturaVentaRequestDTO {
     private Long condicionIvaId;
     private Long puntoVentaId;
     private Long tipoMonedaId;
+    private TipoComprobante tipoComprobante;
+    private ConceptoFactura concepto;
+    private LocalDate fechaServicioDesde;
+    private LocalDate fechaServicioHasta;
+    private LocalDate fechaVencimientoPago;
+    private CondicionVenta condicionVenta;
+    private Long comprobanteAsociadoId;
     private String observaciones;
 
     @Builder.Default

@@ -19,6 +19,13 @@ public class UsuarioDTO {
     private String email;
     private RolUsuario rol;
     private boolean activo;
+    private Long puntoVentaDefaultId;
+    private Long listaPrecioDefaultId;
+
+    public UsuarioDTO(Long id, String usuario, String nombre, String apellido,
+                      String email, RolUsuario rol, boolean activo) {
+        this(id, usuario, nombre, apellido, email, rol, activo, null, null);
+    }
 
     public static UsuarioDTO from(Usuario u) {
         return UsuarioDTO.builder()
@@ -29,6 +36,8 @@ public class UsuarioDTO {
                 .email(u.getEmail())
                 .rol(u.getRol())
                 .activo(u.isActivo())
+                .puntoVentaDefaultId(u.getPuntoVentaDefault() != null ? u.getPuntoVentaDefault().getId() : null)
+                .listaPrecioDefaultId(u.getListaPrecioDefault() != null ? u.getListaPrecioDefault().getId() : null)
                 .build();
     }
 }

@@ -1,6 +1,10 @@
 package com.facturaarca.dto;
 
+import com.facturaarca.enums.ConceptoFactura;
+import com.facturaarca.enums.CondicionVenta;
+import com.facturaarca.enums.EstadoCobro;
 import com.facturaarca.enums.EstadoFactura;
+import com.facturaarca.enums.TipoComprobante;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -8,12 +12,10 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.Date;
 import java.util.List;
 
-/**
- * Detalle completo de una factura: cabecera, importes calculados y detalles.
- */
 @Getter
 @Setter
 @NoArgsConstructor
@@ -26,9 +28,28 @@ public class FacturaVentaDTO {
     private String numeroComprobante;
     private Date fechaEmision;
 
+    private TipoComprobante tipoComprobante;
+    private String tipoComprobanteCodigoCorto;
+    private String tipoComprobanteLetra;
+    private Integer tipoComprobanteCodigoAfip;
+
+    private ConceptoFactura concepto;
+    private LocalDate fechaServicioDesde;
+    private LocalDate fechaServicioHasta;
+    private LocalDate fechaVencimientoPago;
+
+    private CondicionVenta condicionVenta;
+    private EstadoCobro estadoCobro;
+
+    private Long comprobanteAsociadoId;
+    private String comprobanteAsociadoNumero;
+    private Long presupuestoOrigenId;
+
     private Long clienteId;
     private String clienteDenominacion;
     private String clienteCuitCuil;
+    private String clienteEmail;
+    private String clienteTelefono;
 
     private Long condicionIvaId;
     private String condicionIva;
@@ -53,10 +74,13 @@ public class FacturaVentaDTO {
     private String resultadoAfip;
     private String motivoRechazo;
     private String observaciones;
+    private String tokenPublico;
 
     private Date fechaAlta;
     private Date fechaModificacion;
     private Date fechaAnulacion;
+    private String usuarioCargaNombre;
+    private String usuarioModificacionNombre;
 
     private List<FacturaVentaDetalleDTO> detalles;
 }

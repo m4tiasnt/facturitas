@@ -1,6 +1,7 @@
 package com.facturaarca.dto;
 
 import com.facturaarca.enums.EstadoFactura;
+import com.facturaarca.enums.TipoComprobante;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -11,9 +12,7 @@ import java.math.BigDecimal;
 import java.util.Date;
 
 /**
- * Esta clase se utiliza para generar los DTOs que se utilizan
- * para generar los reportes. Sólo contiene los datos que se
- * muestran en ellos.
+ * DTO liviano utilizado para los reportes consolidados en PDF y Excel.
  */
 @Getter
 @Setter
@@ -24,6 +23,7 @@ public class FacturaVentaReporteDTO {
     private Long id;
     private Long numeroFactura;
     private Date fechaEmision;
+    private TipoComprobante tipoComprobante;
     private String clienteDenominacion;
     private String condicionIva;
     private Integer puntoVentaNumero;
@@ -31,4 +31,14 @@ public class FacturaVentaReporteDTO {
     private BigDecimal importeTotal;
     private Long cantidadItems;
     private EstadoFactura estado;
+
+    public FacturaVentaReporteDTO(
+            Long id, Long numeroFactura, Date fechaEmision,
+            String clienteDenominacion, String condicionIva,
+            Integer puntoVentaNumero, String puntoVentaDescripcion,
+            BigDecimal importeTotal, Long cantidadItems, EstadoFactura estado) {
+        this(id, numeroFactura, fechaEmision, TipoComprobante.FACTURA_C,
+                clienteDenominacion, condicionIva, puntoVentaNumero,
+                puntoVentaDescripcion, importeTotal, cantidadItems, estado);
+    }
 }
