@@ -1,6 +1,7 @@
 package com.facturaarca.arca;
 
 import com.facturaarca.entities.FacturaVenta;
+import com.facturaarca.enums.TipoComprobante;
 import com.facturaarca.repository.FacturaVentaRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -16,7 +17,7 @@ import java.util.concurrent.ThreadLocalRandom;
 /**
  * Implementación simulada de {@link ArcaGateway}, activa por defecto cuando no se
  * habilita el perfil 'arca-real'. Mantiene numeración correlativa thread-safe por
- * punto de venta (inicializada desde el máximo en BD) y genera CAEs realistas de 14 dígitos.
+ * (punto de venta, tipo de comprobante) y genera CAEs de 14 dígitos.
  */
 @Slf4j
 @Service
@@ -26,8 +27,8 @@ public class ArcaSimuladoGateway implements ArcaGateway {
 
     private final FacturaVentaRepository facturaVentaRepository;
 
-    private final ConcurrentHashMap<Integer, Object> locksPorPuntoVenta = new ConcurrentHashMap<>();
-    private final ConcurrentHashMap<Integer, Long> ultimoNumeroPorPuntoVenta = new ConcurrentHashMap<>();
+    private final ConcurrentHashMap<String, Object> locks = new ConcurrentHashMap<>();
+    private final ConcurrentHashMap<String, Long> ultimoNumero = new ConcurrentHashMap<>();
 
     @Override
     public String getModoOperacion() {
@@ -38,16 +39,19 @@ public class ArcaSimuladoGateway implements ArcaGateway {
     public ResultadoAutorizacionArca solicitarAutorizacion(FacturaVenta factura) {
         int ptoVta = (factura.getPuntoVenta() != null && factura.getPuntoVenta().getNumero() > 0)
                 ? factura.getPuntoVenta().getNumero() : 1;
+        TipoComprobante tipo = factura.getTipoComprobante() != null
+                ? factura.getTipoComprobante() : TipoComprobante.FACTURA_C;
 
-        Object lock = locksPorPuntoVenta.computeIfAbsent(ptoVta, k -> new Object());
+        String clave = ptoVta + ":" + tipo.name();
+        Object lock = locks.computeIfAbsent(clave, k -> new Object());
         long nuevoNumero;
         synchronized (lock) {
-            long ultimo = ultimoNumeroPorPuntoVenta.computeIfAbsent(ptoVta, pv -> {
-                Long maxDb = facturaVentaRepository.findMaxNumeroByPuntoVentaNumero(pv);
+            long ultimo = ultimoNumero.computeIfAbsent(clave, k -> {
+                Long maxDb = facturaVentaRepository.findMaxNumeroByPuntoVentaNumeroAndTipoComprobante(ptoVta, tipo);
                 return maxDb != null ? maxDb : 0L;
             });
             nuevoNumero = ultimo + 1;
-            ultimoNumeroPorPuntoVenta.put(ptoVta, nuevoNumero);
+            ultimoNumero.put(clave, nuevoNumero);
         }
 
         String caeSimulado = generarCae14Digitos();
@@ -56,8 +60,8 @@ public class ArcaSimuladoGateway implements ArcaGateway {
                 LocalDate.now().plusDays(10).atStartOfDay(ZoneId.systemDefault()).toInstant()
         );
 
-        log.info("ARCA [SIMULACION]: Comprobante PtoVta {} Nro {} autorizado. CAE simulado: {}",
-                ptoVta, nuevoNumero, caeSimulado);
+        log.info("ARCA [SIMULACION]: {} PtoVta {} Nro {} autorizado. CAE simulado: {}",
+                tipo.getCodigoCorto(), ptoVta, nuevoNumero, caeSimulado);
 
         return ResultadoAutorizacionArca.builder()
                 .autorizado(true)
@@ -65,7 +69,7 @@ public class ArcaSimuladoGateway implements ArcaGateway {
                 .fechaEmision(fechaEmision)
                 .cae(caeSimulado)
                 .caeVencimiento(caeVencimiento)
-                .mensaje("Autorizada en modo simulación. CAE: " + caeSimulado)
+                .mensaje("Autorizada en modo simulación (" + tipo.getDenominacion() + "). CAE: " + caeSimulado)
                 .build();
     }
 

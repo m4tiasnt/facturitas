@@ -1,7 +1,9 @@
 package com.facturaarca.services;
 
 import com.facturaarca.dto.FacturaVentaReporteDTO;
+import com.facturaarca.enums.EstadoCobro;
 import com.facturaarca.enums.EstadoFactura;
+import com.facturaarca.enums.TipoComprobante;
 import com.facturaarca.util.FormatoComprobante;
 import com.itextpdf.io.font.constants.StandardFonts;
 import com.itextpdf.kernel.colors.ColorConstants;
@@ -48,11 +50,24 @@ public class ReporteService {
     public byte[] generarReporteExcelBytes(
             LocalDate fechaDesde, LocalDate fechaHasta, EstadoFactura estado, BigDecimal montoMinimo,
             Long clienteId, String busqueda, Boolean informadaArca) throws IOException {
+        return generarReporteExcelBytes(
+                fechaDesde, fechaHasta, estado, montoMinimo, null,
+                clienteId, null, null, null, null, busqueda, informadaArca);
+    }
+
+    public byte[] generarReporteExcelBytes(
+            LocalDate fechaDesde, LocalDate fechaHasta, EstadoFactura estado,
+            BigDecimal montoMinimo, BigDecimal montoMaximo,
+            Long clienteId, Long puntoVentaId, TipoComprobante tipoComprobante,
+            EstadoCobro estadoCobro, Long usuarioCargaId,
+            String busqueda, Boolean informadaArca) throws IOException {
         List<FacturaVentaReporteDTO> facturas = facturaService.buscarFacturasParaReporte(
-                fechaDesde, fechaHasta, estado, montoMinimo, clienteId, busqueda, informadaArca);
+                fechaDesde, fechaHasta, estado, montoMinimo, montoMaximo,
+                clienteId, puntoVentaId, tipoComprobante, estadoCobro, usuarioCargaId,
+                busqueda, informadaArca);
 
         try (Workbook workbook = new XSSFWorkbook()) {
-            Sheet sheet = workbook.createSheet("Facturas");
+            Sheet sheet = workbook.createSheet("Comprobantes");
 
             CellStyle headerStyle = workbook.createCellStyle();
             Font headerFont = workbook.createFont();
@@ -63,13 +78,13 @@ public class ReporteService {
 
             CellStyle currencyStyle = workbook.createCellStyle();
             DataFormat format = workbook.createDataFormat();
-            currencyStyle.setDataFormat(format.getFormat("$#,##0.00"));
+            currencyStyle.setDataFormat(format.getFormat("$#,##0.00;-$#,##0.00"));
 
             CellStyle dateStyle = workbook.createCellStyle();
             dateStyle.setDataFormat(format.getFormat("dd/MM/yyyy"));
 
             Row headerRow = sheet.createRow(0);
-            String[] columnas = {"Número", "Fecha", "Cliente", "Cond. IVA", "Pto. Venta", "Total", "Ítems", "Estado"};
+            String[] columnas = {"Tipo", "Número", "Fecha", "Cliente", "Cond. IVA", "Pto. Venta", "Total", "Ítems", "Estado"};
             for (int i = 0; i < columnas.length; i++) {
                 Cell cell = headerRow.createCell(i);
                 cell.setCellValue(columnas[i]);
@@ -79,25 +94,30 @@ public class ReporteService {
             int rowNum = 1;
             for (FacturaVentaReporteDTO f : facturas) {
                 Row row = sheet.createRow(rowNum++);
+                TipoComprobante tc = f.getTipoComprobante() != null ? f.getTipoComprobante() : TipoComprobante.FACTURA_C;
+                BigDecimal totalSigned = f.getImporteTotal() != null
+                        ? f.getImporteTotal().multiply(BigDecimal.valueOf(tc.getSignoContable()))
+                        : BigDecimal.ZERO;
 
-                row.createCell(0).setCellValue(formatearIdentificador(f));
+                row.createCell(0).setCellValue(tc.getCodigoCorto());
+                row.createCell(1).setCellValue(formatearIdentificador(f));
 
-                Cell dateCell = row.createCell(1);
+                Cell dateCell = row.createCell(2);
                 if (f.getFechaEmision() != null) {
                     dateCell.setCellValue(f.getFechaEmision());
                     dateCell.setCellStyle(dateStyle);
                 }
 
-                row.createCell(2).setCellValue(limpiar(f.getClienteDenominacion()));
-                row.createCell(3).setCellValue(limpiar(f.getCondicionIva()));
-                row.createCell(4).setCellValue(limpiar(formatearPuntoVenta(f)));
+                row.createCell(3).setCellValue(limpiar(f.getClienteDenominacion()));
+                row.createCell(4).setCellValue(limpiar(f.getCondicionIva()));
+                row.createCell(5).setCellValue(limpiar(formatearPuntoVenta(f)));
 
-                Cell totalCell = row.createCell(5);
-                totalCell.setCellValue(f.getImporteTotal() != null ? f.getImporteTotal().doubleValue() : 0.0);
+                Cell totalCell = row.createCell(6);
+                totalCell.setCellValue(totalSigned.doubleValue());
                 totalCell.setCellStyle(currencyStyle);
 
-                row.createCell(6).setCellValue(f.getCantidadItems() != null ? f.getCantidadItems() : 0);
-                row.createCell(7).setCellValue(f.getEstado() != null ? f.getEstado().name() : "");
+                row.createCell(7).setCellValue(f.getCantidadItems() != null ? f.getCantidadItems() : 0);
+                row.createCell(8).setCellValue(formatearEstado(f.getEstado()));
             }
 
             for (int i = 0; i < columnas.length; i++) {
@@ -116,8 +136,21 @@ public class ReporteService {
     public byte[] generarReportePdfBytes(
             LocalDate fechaDesde, LocalDate fechaHasta, EstadoFactura estado, BigDecimal montoMinimo,
             Long clienteId, String busqueda, Boolean informadaArca) throws IOException {
+        return generarReportePdfBytes(
+                fechaDesde, fechaHasta, estado, montoMinimo, null,
+                clienteId, null, null, null, null, busqueda, informadaArca);
+    }
+
+    public byte[] generarReportePdfBytes(
+            LocalDate fechaDesde, LocalDate fechaHasta, EstadoFactura estado,
+            BigDecimal montoMinimo, BigDecimal montoMaximo,
+            Long clienteId, Long puntoVentaId, TipoComprobante tipoComprobante,
+            EstadoCobro estadoCobro, Long usuarioCargaId,
+            String busqueda, Boolean informadaArca) throws IOException {
         List<FacturaVentaReporteDTO> facturas = facturaService.buscarFacturasParaReporte(
-                fechaDesde, fechaHasta, estado, montoMinimo, clienteId, busqueda, informadaArca);
+                fechaDesde, fechaHasta, estado, montoMinimo, montoMaximo,
+                clienteId, puntoVentaId, tipoComprobante, estadoCobro, usuarioCargaId,
+                busqueda, informadaArca);
 
         ByteArrayOutputStream baos = new ByteArrayOutputStream();
         PdfWriter writer = new PdfWriter(baos);
@@ -127,14 +160,14 @@ public class ReporteService {
         PdfFont regular = PdfFontFactory.createFont(StandardFonts.HELVETICA);
         PdfFont negrita = PdfFontFactory.createFont(StandardFonts.HELVETICA_BOLD);
 
-        DeviceRgb colorHeader = new DeviceRgb(30, 41, 59);
-        DeviceRgb colorZebra = new DeviceRgb(248, 250, 252);
-        DeviceRgb colorBorde = new DeviceRgb(226, 232, 240);
-        DeviceRgb colorSubtitulo = new DeviceRgb(100, 116, 139);
+        DeviceRgb colorHeader = new DeviceRgb(19, 37, 32);     // Estudio Verde rail
+        DeviceRgb colorZebra = new DeviceRgb(245, 246, 243);   // Estudio Verde ground
+        DeviceRgb colorBorde = new DeviceRgb(226, 230, 223);   // Estudio Verde border
+        DeviceRgb colorSubtitulo = new DeviceRgb(101, 118, 111); // Estudio Verde ink-muted
         Border bordeFila = new SolidBorder(colorBorde, 0.6f);
 
         try {
-            document.add(new Paragraph("Reporte de Facturas")
+            document.add(new Paragraph("Reporte de comprobantes")
                     .setFont(negrita).setFontSize(16)
                     .setFontColor(colorHeader)
                     .setMarginBottom(2));
@@ -148,15 +181,16 @@ public class ReporteService {
                     .setMarginBottom(12));
 
             if (facturas.isEmpty()) {
-                document.add(new Paragraph("No hay facturas para mostrar.")
+                document.add(new Paragraph("No hay comprobantes para mostrar.")
                         .setFont(regular).setFontSize(10.5f)
                         .setFontColor(colorSubtitulo)
                         .setTextAlignment(TextAlignment.CENTER)
                         .setMarginTop(24));
             } else {
-                Table table = new Table(UnitValue.createPercentArray(new float[]{11, 10, 21, 16, 13, 12, 5, 12}));
+                Table table = new Table(UnitValue.createPercentArray(new float[]{7, 11, 9, 20, 15, 12, 11, 4, 11}));
                 table.setWidth(UnitValue.createPercentValue(100));
 
+                table.addHeaderCell(headerCell("Tipo", negrita, colorHeader, TextAlignment.CENTER));
                 table.addHeaderCell(headerCell("Número", negrita, colorHeader, TextAlignment.RIGHT));
                 table.addHeaderCell(headerCell("Fecha", negrita, colorHeader, TextAlignment.CENTER));
                 table.addHeaderCell(headerCell("Cliente", negrita, colorHeader, TextAlignment.LEFT));
@@ -171,16 +205,21 @@ public class ReporteService {
                 int idx = 0;
                 for (FacturaVentaReporteDTO factura : facturas) {
                     DeviceRgb fondo = (idx++ % 2 == 1) ? colorZebra : null;
+                    TipoComprobante tc = factura.getTipoComprobante() != null ? factura.getTipoComprobante() : TipoComprobante.FACTURA_C;
                     String numeroTxt = formatearIdentificador(factura);
                     String fechaTxt = factura.getFechaEmision() != null ? formatoFecha.format(factura.getFechaEmision()) : "—";
                     String clienteTxt = factura.getClienteDenominacion() != null ? factura.getClienteDenominacion() : "Consumidor Final";
                     String condIvaTxt = factura.getCondicionIva() != null ? factura.getCondicionIva() : "—";
                     String ptoVtaTxt = formatearPuntoVenta(factura);
-                    BigDecimal totalVal = factura.getImporteTotal() != null ? factura.getImporteTotal() : BigDecimal.ZERO;
-                    String totalTxt = "$ " + String.format(formatoArgentino, "%,.2f", totalVal);
+                    BigDecimal totalVal = factura.getImporteTotal() != null
+                            ? factura.getImporteTotal().multiply(BigDecimal.valueOf(tc.getSignoContable()))
+                            : BigDecimal.ZERO;
+                    String totalTxt = (totalVal.signum() < 0 ? "-$ " : "$ ")
+                            + String.format(formatoArgentino, "%,.2f", totalVal.abs());
                     String itemsTxt = factura.getCantidadItems() != null ? factura.getCantidadItems().toString() : "0";
-                    String estadoTxt = factura.getEstado() != null ? factura.getEstado().name() : "";
+                    String estadoTxt = formatearEstado(factura.getEstado());
 
+                    table.addCell(bodyCell(tc.getCodigoCorto(), negrita, TextAlignment.CENTER, bordeFila, fondo));
                     table.addCell(bodyCell(numeroTxt, regular, TextAlignment.RIGHT, bordeFila, fondo));
                     table.addCell(bodyCell(fechaTxt, regular, TextAlignment.CENTER, bordeFila, fondo));
                     table.addCell(bodyCell(clienteTxt, regular, TextAlignment.LEFT, bordeFila, fondo));
@@ -198,6 +237,17 @@ public class ReporteService {
         }
 
         return baos.toByteArray();
+    }
+
+    private static String formatearEstado(EstadoFactura estado) {
+        if (estado == null) return "";
+        return switch (estado) {
+            case BORRADOR -> "Borrador";
+            case EN_PROCESO -> "En proceso";
+            case AUTORIZADA -> "Autorizada";
+            case RECHAZADA -> "Rechazada";
+            case ANULADA -> "Anulada";
+        };
     }
 
     private static String formatearIdentificador(FacturaVentaReporteDTO f) {

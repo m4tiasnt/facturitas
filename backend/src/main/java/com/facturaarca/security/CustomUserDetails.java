@@ -21,6 +21,8 @@ public class CustomUserDetails implements UserDetails {
     private final String email;
     private final RolUsuario rol;
     private final boolean activo;
+    private final Long puntoVentaDefaultId;
+    private final Long listaPrecioDefaultId;
     private final Collection<? extends GrantedAuthority> authorities;
 
     public CustomUserDetails(Usuario u) {
@@ -32,6 +34,8 @@ public class CustomUserDetails implements UserDetails {
         this.email = u.getEmail();
         this.rol = u.getRol();
         this.activo = u.isActivo();
+        this.puntoVentaDefaultId = u.getPuntoVentaDefault() != null ? u.getPuntoVentaDefault().getId() : null;
+        this.listaPrecioDefaultId = u.getListaPrecioDefault() != null ? u.getListaPrecioDefault().getId() : null;
         this.authorities = List.of(new SimpleGrantedAuthority("ROLE_" + u.getRol().name()));
     }
 

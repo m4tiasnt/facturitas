@@ -5,11 +5,15 @@ import com.facturaarca.dto.UsuarioCreateRequestDTO;
 import com.facturaarca.dto.UsuarioDTO;
 import com.facturaarca.dto.UsuarioResetClaveRequestDTO;
 import com.facturaarca.dto.UsuarioUpdateRequestDTO;
+import com.facturaarca.entities.ListaPrecio;
+import com.facturaarca.entities.PuntoVenta;
 import com.facturaarca.entities.Usuario;
 import com.facturaarca.enums.RolUsuario;
+import com.facturaarca.repository.ListaPrecioRepository;
+import com.facturaarca.repository.PuntoVentaRepository;
 import com.facturaarca.repository.UsuarioRepository;
 import com.facturaarca.util.SqlUtils;
-import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -19,16 +23,40 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
-/**
- * Servicio de gestión de usuarios del sistema (solo ADMIN).
- */
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.Objects;
+
 @Service
-@RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class UsuarioService {
 
     private final UsuarioRepository usuarioRepository;
     private final PasswordEncoder passwordEncoder;
+    private final PuntoVentaRepository puntoVentaRepository;
+    private final ListaPrecioRepository listaPrecioRepository;
+
+    @Autowired(required = false)
+    private AuditoriaService auditoriaService;
+
+    @Autowired
+    public UsuarioService(
+            UsuarioRepository usuarioRepository,
+            PasswordEncoder passwordEncoder,
+            PuntoVentaRepository puntoVentaRepository,
+            ListaPrecioRepository listaPrecioRepository) {
+        this.usuarioRepository = usuarioRepository;
+        this.passwordEncoder = passwordEncoder;
+        this.puntoVentaRepository = puntoVentaRepository;
+        this.listaPrecioRepository = listaPrecioRepository;
+    }
+
+    /**
+     * Constructor de compatibilidad para tests unitarios existentes.
+     */
+    public UsuarioService(UsuarioRepository usuarioRepository, PasswordEncoder passwordEncoder) {
+        this(usuarioRepository, passwordEncoder, null, null);
+    }
 
     public RespuestaPaginadaDTO<UsuarioDTO> listarPaginado(
             String busqueda, RolUsuario rol, Boolean activo, int pagina, int tamanio) {
@@ -56,6 +84,9 @@ public class UsuarioService {
                     "Ya existe un usuario registrado con el email '" + email + "'");
         }
 
+        PuntoVenta pvDefault = resolverPuntoVentaDefault(dto.getPuntoVentaDefaultId());
+        ListaPrecio lpDefault = resolverListaPrecioDefault(dto.getListaPrecioDefaultId());
+
         Usuario usuario = Usuario.builder()
                 .usuario(username)
                 .clave(passwordEncoder.encode(dto.getClave()))
@@ -64,9 +95,19 @@ public class UsuarioService {
                 .email(email)
                 .rol(dto.getRol())
                 .activo(dto.getActivo() == null || dto.getActivo())
+                .puntoVentaDefault(pvDefault)
+                .listaPrecioDefault(lpDefault)
                 .build();
 
-        return UsuarioDTO.from(usuarioRepository.save(usuario));
+        Usuario saved = usuarioRepository.save(usuario);
+        if (auditoriaService != null) {
+            auditoriaService.registrar(
+                    "USUARIOS", "CREAR", "USUARIO", saved.getId(), "@" + saved.getUsuario(),
+                    "Creó usuario @" + saved.getUsuario() + " con rol " + saved.getRol().name(),
+                    "IMPORTANTE",
+                    Map.of("rol", saved.getRol().name(), "activo", saved.isActivo()));
+        }
+        return UsuarioDTO.from(saved);
     }
 
     @Transactional
@@ -75,12 +116,10 @@ public class UsuarioService {
 
         if (actorUsuarioId != null && actorUsuarioId.equals(id)) {
             if (!Boolean.TRUE.equals(dto.getActivo())) {
-                throw new ResponseStatusException(HttpStatus.CONFLICT,
-                        "No podés desactivar tu propio usuario");
+                throw new ResponseStatusException(HttpStatus.CONFLICT, "No podés desactivar tu propio usuario");
             }
             if (dto.getRol() != RolUsuario.ADMIN) {
-                throw new ResponseStatusException(HttpStatus.CONFLICT,
-                        "No podés quitar tu propio rol de administrador");
+                throw new ResponseStatusException(HttpStatus.CONFLICT, "No podés quitar tu propio rol de administrador");
             }
         }
 
@@ -90,13 +129,39 @@ public class UsuarioService {
                     "Ya existe otro usuario registrado con el email '" + email + "'");
         }
 
+        RolUsuario rolAnterior = usuario.getRol();
+        boolean activoAnterior = usuario.isActivo();
+
         usuario.setNombre(dto.getNombre().trim());
         usuario.setApellido(dto.getApellido().trim());
         usuario.setEmail(email);
         usuario.setRol(dto.getRol());
         usuario.setActivo(Boolean.TRUE.equals(dto.getActivo()));
 
-        return UsuarioDTO.from(usuarioRepository.save(usuario));
+        if (puntoVentaRepository != null) {
+            usuario.setPuntoVentaDefault(resolverPuntoVentaDefault(dto.getPuntoVentaDefaultId()));
+        }
+        if (listaPrecioRepository != null) {
+            usuario.setListaPrecioDefault(resolverListaPrecioDefault(dto.getListaPrecioDefaultId()));
+        }
+
+        Usuario saved = usuarioRepository.save(usuario);
+        if (auditoriaService != null) {
+            Map<String, Object> diff = new LinkedHashMap<>();
+            if (!Objects.equals(rolAnterior, saved.getRol())) {
+                diff.put("rol", Map.of("antes", rolAnterior != null ? rolAnterior.name() : "—", "despues", saved.getRol().name()));
+            }
+            if (activoAnterior != saved.isActivo()) {
+                diff.put("activo", Map.of("antes", activoAnterior ? "Activo" : "Inactivo", "despues", saved.isActivo() ? "Activo" : "Inactivo"));
+            }
+            boolean critico = !diff.isEmpty();
+            auditoriaService.registrar(
+                    "USUARIOS", "EDITAR", "USUARIO", saved.getId(), "@" + saved.getUsuario(),
+                    "Editó usuario @" + saved.getUsuario() + (critico ? " (cambió permisos o estado)" : ""),
+                    critico ? "CRITICO" : "INFO",
+                    diff.isEmpty() ? null : diff);
+        }
+        return UsuarioDTO.from(saved);
     }
 
     @Transactional
@@ -104,18 +169,55 @@ public class UsuarioService {
         Usuario usuario = buscarUsuarioPorId(id);
         usuario.setClave(passwordEncoder.encode(dto.getClave()));
         usuarioRepository.save(usuario);
+        if (auditoriaService != null) {
+            auditoriaService.registrar(
+                    "USUARIOS", "RESETEAR_CLAVE", "USUARIO", usuario.getId(), "@" + usuario.getUsuario(),
+                    "Restableció la contraseña de @" + usuario.getUsuario(),
+                    "CRITICO", null);
+        }
+    }
+
+    @Transactional
+    public void cambiarClavePropia(Long usuarioId, String claveActual, String claveNueva) {
+        Usuario usuario = buscarUsuarioPorId(usuarioId);
+        if (!passwordEncoder.matches(claveActual, usuario.getClave())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La contraseña actual no es correcta");
+        }
+        if (passwordEncoder.matches(claveNueva, usuario.getClave())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La nueva contraseña debe ser distinta a la actual");
+        }
+        usuario.setClave(passwordEncoder.encode(claveNueva));
+        usuarioRepository.save(usuario);
+        if (auditoriaService != null) {
+            auditoriaService.registrarConActor(
+                    usuario, "ACCESO", "CAMBIAR_CLAVE", "USUARIO", usuario.getId(), "@" + usuario.getUsuario(),
+                    "Cambió su propia contraseña de acceso",
+                    "IMPORTANTE", null);
+        }
+    }
+
+    private PuntoVenta resolverPuntoVentaDefault(Long id) {
+        if (id == null || puntoVentaRepository == null) return null;
+        return puntoVentaRepository.findById(id)
+                .filter(p -> p.getFechaBaja() == null)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                        "El punto de venta por defecto no existe o está inactivo"));
+    }
+
+    private ListaPrecio resolverListaPrecioDefault(Long id) {
+        if (id == null || listaPrecioRepository == null) return null;
+        return listaPrecioRepository.findByIdAndFechaBajaIsNull(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                        "La lista de precios por defecto no existe o está inactiva"));
     }
 
     private Usuario buscarUsuarioPorId(Long id) {
         return usuarioRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
-                        "El usuario solicitado no existe"));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "El usuario solicitado no existe"));
     }
 
     private static String normalizarEmail(String raw) {
-        if (raw == null) {
-            return null;
-        }
+        if (raw == null) return null;
         String trimmed = raw.trim().toLowerCase();
         return trimmed.isEmpty() ? null : trimmed;
     }

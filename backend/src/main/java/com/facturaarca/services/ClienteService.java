@@ -10,11 +10,14 @@ import com.facturaarca.entities.Cliente;
 import com.facturaarca.entities.CondicionIva;
 import com.facturaarca.entities.Contacto;
 import com.facturaarca.entities.Domicilio;
+import com.facturaarca.entities.ListaPrecio;
 import com.facturaarca.entities.Usuario;
 import com.facturaarca.repository.ClienteRepository;
 import com.facturaarca.repository.CondicionIvaRepository;
+import com.facturaarca.repository.FacturaVentaRepository;
+import com.facturaarca.repository.ListaPrecioRepository;
 import com.facturaarca.util.SqlUtils;
-import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.AuditorAware;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -25,15 +28,15 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
-/**
- * Servicio de consulta y gestión ABM de clientes.
- */
 @Service
-@RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class ClienteService {
 
@@ -41,7 +44,33 @@ public class ClienteService {
 
     private final ClienteRepository clienteRepository;
     private final CondicionIvaRepository condicionIvaRepository;
+    private final ListaPrecioRepository listaPrecioRepository;
+    private final FacturaVentaRepository facturaVentaRepository;
     private final AuditorAware<Usuario> auditorAware;
+
+    @Autowired
+    public ClienteService(
+            ClienteRepository clienteRepository,
+            CondicionIvaRepository condicionIvaRepository,
+            ListaPrecioRepository listaPrecioRepository,
+            FacturaVentaRepository facturaVentaRepository,
+            AuditorAware<Usuario> auditorAware) {
+        this.clienteRepository = clienteRepository;
+        this.condicionIvaRepository = condicionIvaRepository;
+        this.listaPrecioRepository = listaPrecioRepository;
+        this.facturaVentaRepository = facturaVentaRepository;
+        this.auditorAware = auditorAware;
+    }
+
+    /**
+     * Constructor de compatibilidad para tests unitarios existentes.
+     */
+    public ClienteService(
+            ClienteRepository clienteRepository,
+            CondicionIvaRepository condicionIvaRepository,
+            AuditorAware<Usuario> auditorAware) {
+        this(clienteRepository, condicionIvaRepository, null, null, auditorAware);
+    }
 
     public List<ClienteDTO> listarActivos() {
         return clienteRepository.listarActivos();
@@ -68,9 +97,14 @@ public class ClienteService {
         String qBusqueda = SqlUtils.escaparLike(busquedaLimpia);
         String qSinGuiones = SqlUtils.escaparLike(busquedaLimpia.replace("-", ""));
 
-        Page<ClienteDetalleDTO> resultado = clienteRepository
-                .buscarGestion(qBusqueda, qSinGuiones, incluirInactivos, pageable)
-                .map(this::convertirADetalleDTO);
+        Page<Cliente> paginaClientes = clienteRepository
+                .buscarGestion(qBusqueda, qSinGuiones, incluirInactivos, pageable);
+
+        Map<Long, BigDecimal> saldosPorCliente = cargarSaldosEnLote(
+                paginaClientes.getContent().stream().map(Cliente::getId).toList());
+
+        Page<ClienteDetalleDTO> resultado = paginaClientes.map(c ->
+                convertirADetalleDTO(c, saldosPorCliente.getOrDefault(c.getId(), BigDecimal.ZERO)));
 
         return RespuestaPaginadaDTO.from(resultado);
     }
@@ -88,6 +122,7 @@ public class ClienteService {
         }
 
         CondicionIva condicionIva = resolverCondicionIva(dto.getCondicionIvaId());
+        ListaPrecio listaDefault = resolverListaPrecio(dto.getListaPrecioDefaultId());
         Contacto contacto = construirContacto(new Contacto(), dto.getContacto());
         Domicilio domicilio = construirDomicilio(new Domicilio(), dto.getDomicilio());
 
@@ -100,6 +135,7 @@ public class ClienteService {
                 .contacto(contacto)
                 .domicilio(domicilio)
                 .condicionIva(condicionIva)
+                .listaPrecioDefault(listaDefault)
                 .build();
         cliente.setFechaAlta(ahora);
         cliente.setFechaModificacion(ahora);
@@ -108,8 +144,7 @@ public class ClienteService {
             cliente.setUsuarioModificacion(usuario);
         }
 
-        Cliente guardado = clienteRepository.save(cliente);
-        return convertirADetalleDTO(guardado);
+        return convertirADetalleDTO(clienteRepository.save(cliente));
     }
 
     @Transactional
@@ -126,47 +161,40 @@ public class ClienteService {
                     "Ya existe otro cliente registrado con el CUIT/CUIL " + cuitNormalizado);
         }
 
-        CondicionIva condicionIva = resolverCondicionIva(dto.getCondicionIvaId());
         cliente.setCuitCuil(cuitNormalizado);
         cliente.setDenominacion(dto.getDenominacion().trim());
-        cliente.setCondicionIva(condicionIva);
+        cliente.setCondicionIva(resolverCondicionIva(dto.getCondicionIvaId()));
+        cliente.setListaPrecioDefault(resolverListaPrecio(dto.getListaPrecioDefaultId()));
 
-        Contacto contacto = cliente.getContacto() != null ? cliente.getContacto() : new Contacto();
         if (dto.getContacto() != null) {
+            Contacto contacto = cliente.getContacto() != null ? cliente.getContacto() : new Contacto();
             construirContacto(contacto, dto.getContacto());
+            cliente.setContacto(contacto);
         }
-        cliente.setContacto(contacto);
 
-        Domicilio domicilio = cliente.getDomicilio() != null ? cliente.getDomicilio() : new Domicilio();
         if (dto.getDomicilio() != null) {
+            Domicilio domicilio = cliente.getDomicilio() != null ? cliente.getDomicilio() : new Domicilio();
             construirDomicilio(domicilio, dto.getDomicilio());
+            cliente.setDomicilio(domicilio);
         }
-        cliente.setDomicilio(domicilio);
 
         cliente.setFechaModificacion(new Date());
         Usuario usuario = obtenerUsuarioAuditoria();
-        if (usuario != null) {
-            cliente.setUsuarioModificacion(usuario);
-        }
+        if (usuario != null) cliente.setUsuarioModificacion(usuario);
 
-        Cliente guardado = clienteRepository.save(cliente);
-        return convertirADetalleDTO(guardado);
+        return convertirADetalleDTO(clienteRepository.save(cliente));
     }
 
     @Transactional
     public void eliminar(Long id) {
         Cliente cliente = buscarClientePorId(id);
-        if (cliente.getFechaBaja() != null) {
-            return;
-        }
+        if (cliente.getFechaBaja() != null) return;
         Date ahora = new Date();
         Usuario usuario = obtenerUsuarioAuditoria();
         cliente.setFechaBaja(ahora);
         cliente.setUsuarioBaja(usuario);
         cliente.setFechaModificacion(ahora);
-        if (usuario != null) {
-            cliente.setUsuarioModificacion(usuario);
-        }
+        if (usuario != null) cliente.setUsuarioModificacion(usuario);
         clienteRepository.save(cliente);
     }
 
@@ -178,26 +206,28 @@ public class ClienteService {
         cliente.setFechaBaja(null);
         cliente.setUsuarioBaja(null);
         cliente.setFechaModificacion(ahora);
-        if (usuario != null) {
-            cliente.setUsuarioModificacion(usuario);
-        }
+        if (usuario != null) cliente.setUsuarioModificacion(usuario);
         return convertirADetalleDTO(clienteRepository.save(cliente));
     }
 
     private Cliente buscarClientePorId(Long id) {
         return clienteRepository.buscarDetallePorId(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
-                        "El cliente solicitado no existe"));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "El cliente solicitado no existe"));
     }
 
     private CondicionIva resolverCondicionIva(Long condicionIvaId) {
-        if (condicionIvaId == null) {
-            return null;
-        }
+        if (condicionIvaId == null) return null;
         return condicionIvaRepository.findById(condicionIvaId)
                 .filter(ci -> ci.getFechaBaja() == null)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST,
                         "La condición de IVA seleccionada no existe"));
+    }
+
+    private ListaPrecio resolverListaPrecio(Long listaPrecioId) {
+        if (listaPrecioId == null || listaPrecioRepository == null) return null;
+        return listaPrecioRepository.findByIdAndFechaBajaIsNull(listaPrecioId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                        "La lista de precios seleccionada no existe"));
     }
 
     private static Contacto construirContacto(Contacto destino, ClienteRequestDTO.ContactoRequestDTO dto) {
@@ -233,9 +263,7 @@ public class ClienteService {
     }
 
     private static String limpiarTextoOpcional(String valor) {
-        if (valor == null) {
-            return null;
-        }
+        if (valor == null) return null;
         String trimmed = valor.trim();
         return trimmed.isEmpty() ? null : trimmed;
     }
@@ -244,8 +272,29 @@ public class ClienteService {
         return auditorAware != null ? auditorAware.getCurrentAuditor().orElse(null) : null;
     }
 
+    private Map<Long, BigDecimal> cargarSaldosEnLote(List<Long> clienteIds) {
+        Map<Long, BigDecimal> mapa = new HashMap<>();
+        if (facturaVentaRepository == null || clienteIds == null || clienteIds.isEmpty()) return mapa;
+        List<Object[]> filas = facturaVentaRepository.sumarSaldoPendientePorClientes(clienteIds);
+        if (filas == null) return mapa;
+        for (Object[] fila : filas) {
+            if (fila != null && fila.length >= 2 && fila[0] != null) {
+                mapa.put(((Number) fila[0]).longValue(), fila[1] != null ? (BigDecimal) fila[1] : BigDecimal.ZERO);
+            }
+        }
+        return mapa;
+    }
+
     private ClienteDetalleDTO convertirADetalleDTO(Cliente c) {
+        BigDecimal saldo = (facturaVentaRepository != null && c.getId() != null)
+                ? facturaVentaRepository.sumarSaldoPendientePorCliente(c.getId())
+                : BigDecimal.ZERO;
+        return convertirADetalleDTO(c, saldo);
+    }
+
+    private ClienteDetalleDTO convertirADetalleDTO(Cliente c, BigDecimal saldo) {
         CondicionIva condIva = c.getCondicionIva();
+        ListaPrecio lp = c.getListaPrecioDefault();
         Contacto contacto = c.getContacto();
         Domicilio domicilio = c.getDomicilio();
 
@@ -255,6 +304,9 @@ public class ClienteService {
                 .denominacion(c.getDenominacion())
                 .condicionIvaId(condIva != null ? condIva.getId() : null)
                 .condicionIvaDenominacion(condIva != null ? condIva.getDenominacion() : null)
+                .listaPrecioDefaultId(lp != null ? lp.getId() : null)
+                .listaPrecioDefaultDenominacion(lp != null ? lp.getDenominacion() : null)
+                .saldoCuentaCorriente(saldo != null ? saldo.setScale(2, RoundingMode.HALF_UP) : BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP))
                 .activo(c.getFechaBaja() == null)
                 .fechaBaja(c.getFechaBaja())
                 .contacto(contacto != null ? ContactoDTO.builder()

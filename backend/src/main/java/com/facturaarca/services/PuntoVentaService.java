@@ -4,8 +4,9 @@ import com.facturaarca.dto.PuntoVentaDTO;
 import com.facturaarca.dto.PuntoVentaRequestDTO;
 import com.facturaarca.entities.PuntoVenta;
 import com.facturaarca.entities.Usuario;
+import com.facturaarca.repository.FacturaVentaRepository;
 import com.facturaarca.repository.PuntoVentaRepository;
-import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.AuditorAware;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -19,7 +20,6 @@ import java.util.List;
  * Servicio de consulta y gestión ABM de puntos de venta.
  */
 @Service
-@RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class PuntoVentaService {
 
@@ -27,6 +27,24 @@ public class PuntoVentaService {
 
     private final PuntoVentaRepository puntoVentaRepository;
     private final AuditorAware<Usuario> auditorAware;
+    private final FacturaVentaRepository facturaVentaRepository;
+
+    @Autowired
+    public PuntoVentaService(
+            PuntoVentaRepository puntoVentaRepository,
+            AuditorAware<Usuario> auditorAware,
+            FacturaVentaRepository facturaVentaRepository) {
+        this.puntoVentaRepository = puntoVentaRepository;
+        this.auditorAware = auditorAware;
+        this.facturaVentaRepository = facturaVentaRepository;
+    }
+
+    /**
+     * Constructor de compatibilidad para tests unitarios existentes.
+     */
+    public PuntoVentaService(PuntoVentaRepository puntoVentaRepository, AuditorAware<Usuario> auditorAware) {
+        this(puntoVentaRepository, auditorAware, null);
+    }
 
     public List<PuntoVentaDTO> listar(boolean incluirInactivos) {
         List<PuntoVenta> entidades = incluirInactivos
@@ -76,6 +94,12 @@ public class PuntoVentaService {
         if (puntoVentaRepository.existsByNumeroAndIdNot(numero, id)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
                     "Ya existe otro punto de venta con el número " + numero);
+        }
+        if (pv.getNumero() != numero
+                && facturaVentaRepository != null
+                && facturaVentaRepository.existsByPuntoVentaIdAndFechaBajaIsNull(id)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "No podés cambiar el número de un punto de venta que ya tiene comprobantes emitidos");
         }
 
         pv.setNumero(numero);
