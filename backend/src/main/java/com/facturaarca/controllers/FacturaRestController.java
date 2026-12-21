@@ -1,13 +1,19 @@
 package com.facturaarca.controllers;
 
+import com.facturaarca.dto.EmitirNotaCreditoRequestDTO;
+import com.facturaarca.dto.EnlacePublicoDTO;
 import com.facturaarca.dto.FacturaVentaDTO;
-import com.facturaarca.dto.FacturaVentaRequestDTO;
 import com.facturaarca.dto.FacturaVentaListadoDTO;
-import com.facturaarca.dto.ResultadoAutorizacionDTO;
+import com.facturaarca.dto.FacturaVentaRequestDTO;
 import com.facturaarca.dto.RespuestaPaginadaDTO;
+import com.facturaarca.dto.ResultadoAutorizacionDTO;
+import com.facturaarca.enums.EstadoCobro;
 import com.facturaarca.enums.EstadoFactura;
+import com.facturaarca.enums.TipoComprobante;
+import com.facturaarca.services.EnlacePublicoService;
 import com.facturaarca.services.FacturaPdfService;
 import com.facturaarca.services.FacturaService;
+import org.springframework.beans.factory.annotation.Autowired;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -33,10 +39,20 @@ public class FacturaRestController {
 
     private final FacturaService facturaService;
     private final FacturaPdfService facturaPdfService;
+    private final EnlacePublicoService enlacePublicoService;
 
-    public FacturaRestController(FacturaService facturaService, FacturaPdfService facturaPdfService) {
+    @Autowired
+    public FacturaRestController(
+            FacturaService facturaService,
+            FacturaPdfService facturaPdfService,
+            EnlacePublicoService enlacePublicoService) {
         this.facturaService = facturaService;
         this.facturaPdfService = facturaPdfService;
+        this.enlacePublicoService = enlacePublicoService;
+    }
+
+    public FacturaRestController(FacturaService facturaService, FacturaPdfService facturaPdfService) {
+        this(facturaService, facturaPdfService, null);
     }
 
     @GetMapping
@@ -45,7 +61,12 @@ public class FacturaRestController {
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fechaHasta,
             @RequestParam(required = false) EstadoFactura estado,
             @RequestParam(required = false) BigDecimal montoMinimo,
+            @RequestParam(required = false) BigDecimal montoMaximo,
             @RequestParam(required = false) Long clienteId,
+            @RequestParam(required = false) Long puntoVentaId,
+            @RequestParam(required = false) TipoComprobante tipoComprobante,
+            @RequestParam(required = false) EstadoCobro estadoCobro,
+            @RequestParam(required = false) Long usuarioCargaId,
             @RequestParam(required = false) String busqueda,
             @RequestParam(required = false) Boolean informadaArca,
             @RequestParam(value = "pagina", defaultValue = "0")
@@ -55,8 +76,9 @@ public class FacturaRestController {
             @Max(value = 100, message = "El tamaño de página no puede ser superior a 100") int tamanio) {
 
         return facturaService.buscarFacturasPaginadas(
-                fechaDesde, fechaHasta, estado, montoMinimo,
-                clienteId, busqueda, informadaArca, pagina, tamanio);
+                fechaDesde, fechaHasta, estado, montoMinimo, montoMaximo,
+                clienteId, puntoVentaId, tipoComprobante, estadoCobro, usuarioCargaId,
+                busqueda, informadaArca, pagina, tamanio);
     }
 
     @GetMapping("/{id}")
@@ -64,9 +86,6 @@ public class FacturaRestController {
         return facturaService.obtenerDetalle(id);
     }
 
-    /**
-     * Descarga el comprobante individual en formato PDF (A4 vertical con diseño fiscal ARCA y QR).
-     */
     @GetMapping("/{id}/pdf")
     public ResponseEntity<byte[]> descargarFacturaPdf(@PathVariable Long id) throws IOException {
         FacturaPdfService.PdfComprobante pdf = facturaPdfService.generarFacturaPdf(id);
@@ -77,9 +96,6 @@ public class FacturaRestController {
                 .body(pdf.bytes());
     }
 
-    /**
-     * Guarda una factura en estado BORRADOR.
-     */
     @PostMapping
     public ResponseEntity<FacturaVentaDTO> crearFactura(@Valid @RequestBody FacturaVentaRequestDTO facturaVentaRequestDTO) {
         FacturaVentaDTO facturaCreada = facturaService.crearFactura(facturaVentaRequestDTO);
@@ -90,8 +106,32 @@ public class FacturaRestController {
     public ResponseEntity<FacturaVentaDTO> actualizarFactura(
             @PathVariable Long id,
             @Valid @RequestBody FacturaVentaRequestDTO facturaVentaRequestDTO) {
-        FacturaVentaDTO facturaActualizada = facturaService.actualizarFactura(id, facturaVentaRequestDTO);
-        return ResponseEntity.ok(facturaActualizada);
+        return ResponseEntity.ok(facturaService.actualizarFactura(id, facturaVentaRequestDTO));
+    }
+
+    @PostMapping("/{id}/duplicar")
+    public ResponseEntity<FacturaVentaDTO> duplicarFactura(@PathVariable Long id) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(facturaService.duplicarFactura(id));
+    }
+
+    @PostMapping("/{id}/nota-credito")
+    public ResponseEntity<FacturaVentaDTO> emitirNotaCredito(
+            @PathVariable Long id,
+            @Valid @RequestBody(required = false) EmitirNotaCreditoRequestDTO request) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(facturaService.emitirNotaCredito(id, request));
+    }
+
+    @PostMapping("/{id}/enlace-publico")
+    public ResponseEntity<EnlacePublicoDTO> generarEnlacePublico(
+            @PathVariable Long id,
+            @RequestParam(defaultValue = "false") boolean regenerar) {
+        return ResponseEntity.ok(enlacePublicoService.obtenerOGenerarEnlaceComprobante(id, regenerar));
+    }
+
+    @DeleteMapping("/{id}/enlace-publico")
+    public ResponseEntity<Void> revocarEnlacePublico(@PathVariable Long id) {
+        enlacePublicoService.revocarEnlaceComprobante(id);
+        return ResponseEntity.noContent().build();
     }
 
     @DeleteMapping("/{id}")
@@ -105,17 +145,11 @@ public class FacturaRestController {
         return ResponseEntity.ok(facturaService.anularFactura(id));
     }
 
-    /**
-     * Informa una factura individual ante ARCA para obtener CAE.
-     */
     @PostMapping("/{id}/informar-arca")
     public ResponseEntity<ResultadoAutorizacionDTO> informarArca(@PathVariable Long id) {
         return ResponseEntity.ok(facturaService.informarArca(id));
     }
 
-    /**
-     * Informa un lote de facturas ante ARCA para obtener CAE.
-     */
     @PostMapping("/informar-arca-lote")
     public ResponseEntity<List<ResultadoAutorizacionDTO>> informarArcaLote(
             @NotEmpty(message = "Indicá al menos una factura para informar a ARCA")

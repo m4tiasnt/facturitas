@@ -143,14 +143,14 @@ class FacturaServiceTest {
 
         FacturaVentaDTO creada = facturaService.crearFactura(request);
 
-        // 3 * 1210.00 * 0.90 = 3267.00; neto = 3267 / 1.21 = 2700.00; iva = 567.00
+        // Factura C no discrimina IVA: 3 * 1210.00 * 0.90 = 3267.00; neto = 3267.00; iva = 0.00
         assertThat(creada.getEstado()).isEqualTo(EstadoFactura.BORRADOR);
         assertThat(creada.getClienteDenominacion()).isEqualTo("Consumidor Final");
         assertThat(creada.getDetalles()).hasSize(1);
         assertThat(creada.getDetalles().get(0).getCantidad()).isEqualTo(3.0);
         assertThat(creada.getImporteTotal()).isEqualByComparingTo("3267.00");
-        assertThat(creada.getImporteNeto()).isEqualByComparingTo("2700.00");
-        assertThat(creada.getImporteIva()).isEqualByComparingTo("567.00");
+        assertThat(creada.getImporteNeto()).isEqualByComparingTo("3267.00");
+        assertThat(creada.getImporteIva()).isEqualByComparingTo("0.00");
         assertThat(creada.getObservaciones()).isEqualTo("Factura de prueba");
     }
 
@@ -247,11 +247,51 @@ class FacturaServiceTest {
                 .build();
         autorizada.setId(9L);
         when(facturaVentaRepository.buscarConDetalles(9L)).thenReturn(Optional.of(autorizada));
-        when(facturaVentaRepository.save(autorizada)).thenReturn(autorizada);
 
-        FacturaVentaDTO dtoAnulada = facturaService.anularFactura(9L);
+        // Una factura AUTORIZADA nunca se anula directamente: solo mediante Nota de Crédito
+        assertThatThrownBy(() -> facturaService.anularFactura(9L))
+                .isInstanceOf(ResponseStatusException.class)
+                .satisfies(ex -> assertThat(((ResponseStatusException) ex).getStatusCode()).isEqualTo(HttpStatus.CONFLICT));
+
+        FacturaVenta rechazadaParaAnular = FacturaVenta.builder()
+                .estado(EstadoFactura.RECHAZADA)
+                .condicionIva(condicionRi)
+                .puntoVenta(puntoVenta)
+                .tipoMoneda(pesos)
+                .importeTotal(new BigDecimal("1000.00"))
+                .build();
+        rechazadaParaAnular.setId(10L);
+        when(facturaVentaRepository.buscarConDetalles(10L)).thenReturn(Optional.of(rechazadaParaAnular));
+        when(facturaVentaRepository.save(rechazadaParaAnular)).thenReturn(rechazadaParaAnular);
+
+        FacturaVentaDTO dtoAnulada = facturaService.anularFactura(10L);
         assertThat(dtoAnulada.getEstado()).isEqualTo(EstadoFactura.ANULADA);
         assertThat(dtoAnulada.getFechaAnulacion()).isNotNull();
+    }
+
+    @Test
+    void emitirNotaCreditoBloqueaSobreAcreditacionDuplicada() {
+        FacturaVenta origen = FacturaVenta.builder()
+                .estado(EstadoFactura.AUTORIZADA)
+                .tipoComprobante(com.facturaarca.enums.TipoComprobante.FACTURA_C)
+                .condicionIva(condicionCf)
+                .puntoVenta(puntoVenta)
+                .tipoMoneda(pesos)
+                .importeTotal(new BigDecimal("1000.00"))
+                .build();
+        origen.setId(30L);
+
+        when(facturaVentaRepository.buscarConDetalles(30L)).thenReturn(Optional.of(origen));
+        when(facturaVentaRepository.sumarNotasCreditoPorComprobanteAsociado(eq(30L), any()))
+                .thenReturn(new BigDecimal("1000.00"));
+
+        com.facturaarca.dto.EmitirNotaCreditoRequestDTO req = com.facturaarca.dto.EmitirNotaCreditoRequestDTO.builder()
+                .motivo("Duplicada")
+                .autorizarInmediatamente(false)
+                .build();
+        assertThatThrownBy(() -> facturaService.emitirNotaCredito(30L, req))
+                .isInstanceOf(ResponseStatusException.class)
+                .satisfies(ex -> assertThat(((ResponseStatusException) ex).getStatusCode()).isEqualTo(HttpStatus.CONFLICT));
     }
 
     @Test
@@ -269,7 +309,7 @@ class FacturaServiceTest {
         verify(facturaRepository).buscarFacturasPaginadas(null, null, null, null, null, null, 3, null, true, null, 0, 20);
 
         assertThatThrownBy(() -> facturaService.buscarFacturasPaginadas(
-                null, null, null, null, null, "texto-invalido", null, 0, 20))
+                null, null, null, null, null, "#invalido", null, 0, 20))
                 .isInstanceOf(ResponseStatusException.class)
                 .satisfies(ex -> assertThat(((ResponseStatusException) ex).getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST));
 

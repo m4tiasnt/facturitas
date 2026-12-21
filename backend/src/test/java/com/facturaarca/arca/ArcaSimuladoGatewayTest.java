@@ -2,6 +2,7 @@ package com.facturaarca.arca;
 
 import com.facturaarca.entities.FacturaVenta;
 import com.facturaarca.entities.PuntoVenta;
+import com.facturaarca.enums.TipoComprobante;
 import com.facturaarca.repository.FacturaVentaRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -41,13 +42,24 @@ class ArcaSimuladoGatewayTest {
     }
 
     @Test
-    void asignaNumeracionCorrelativaPorPuntoDeVentaYGeneraCaeValido() {
-        when(facturaVentaRepository.findMaxNumeroByPuntoVentaNumero(1)).thenReturn(7L);
-        when(facturaVentaRepository.findMaxNumeroByPuntoVentaNumero(2)).thenReturn(null);
+    void asignaNumeracionCorrelativaPorPuntoDeVentaYTipoYGeneraCaeValido() {
+        when(facturaVentaRepository.findMaxNumeroByPuntoVentaNumeroAndTipoComprobante(1, TipoComprobante.FACTURA_C))
+                .thenReturn(7L);
+        when(facturaVentaRepository.findMaxNumeroByPuntoVentaNumeroAndTipoComprobante(2, TipoComprobante.FACTURA_C))
+                .thenReturn(null);
 
-        FacturaVenta fPv1A = FacturaVenta.builder().puntoVenta(PuntoVenta.builder().numero(1).build()).build();
-        FacturaVenta fPv1B = FacturaVenta.builder().puntoVenta(PuntoVenta.builder().numero(1).build()).build();
-        FacturaVenta fPv2 = FacturaVenta.builder().puntoVenta(PuntoVenta.builder().numero(2).build()).build();
+        FacturaVenta fPv1A = FacturaVenta.builder()
+                .puntoVenta(PuntoVenta.builder().numero(1).build())
+                .tipoComprobante(TipoComprobante.FACTURA_C)
+                .build();
+        FacturaVenta fPv1B = FacturaVenta.builder()
+                .puntoVenta(PuntoVenta.builder().numero(1).build())
+                .tipoComprobante(TipoComprobante.FACTURA_C)
+                .build();
+        FacturaVenta fPv2 = FacturaVenta.builder()
+                .puntoVenta(PuntoVenta.builder().numero(2).build())
+                .tipoComprobante(TipoComprobante.FACTURA_C)
+                .build();
 
         ResultadoAutorizacionArca res1A = gateway.solicitarAutorizacion(fPv1A);
         ResultadoAutorizacionArca res1B = gateway.solicitarAutorizacion(fPv1B);
@@ -62,13 +74,16 @@ class ArcaSimuladoGatewayTest {
         assertThat(res1B.getNumeroComprobante()).isEqualTo(9L);
         assertThat(res2.getNumeroComprobante()).isEqualTo(1L);
 
-        verify(facturaVentaRepository, times(1)).findMaxNumeroByPuntoVentaNumero(1);
-        verify(facturaVentaRepository, times(1)).findMaxNumeroByPuntoVentaNumero(2);
+        verify(facturaVentaRepository, times(1))
+                .findMaxNumeroByPuntoVentaNumeroAndTipoComprobante(1, TipoComprobante.FACTURA_C);
+        verify(facturaVentaRepository, times(1))
+                .findMaxNumeroByPuntoVentaNumeroAndTipoComprobante(2, TipoComprobante.FACTURA_C);
     }
 
     @Test
     void esThreadSafeBajoConcurrenciaParaUnMismoPuntoDeVenta() throws Exception {
-        when(facturaVentaRepository.findMaxNumeroByPuntoVentaNumero(5)).thenReturn(100L);
+        when(facturaVentaRepository.findMaxNumeroByPuntoVentaNumeroAndTipoComprobante(5, TipoComprobante.FACTURA_C))
+                .thenReturn(100L);
 
         int hilos = 20;
         ExecutorService pool = Executors.newFixedThreadPool(hilos);
@@ -83,6 +98,7 @@ class ArcaSimuladoGatewayTest {
                     start.await(5, TimeUnit.SECONDS);
                     FacturaVenta f = FacturaVenta.builder()
                             .puntoVenta(PuntoVenta.builder().numero(5).build())
+                            .tipoComprobante(TipoComprobante.FACTURA_C)
                             .build();
                     return gateway.solicitarAutorizacion(f).getNumeroComprobante();
                 }));
@@ -100,7 +116,8 @@ class ArcaSimuladoGatewayTest {
             for (long n = 101L; n <= 120L; n++) {
                 assertThat(numerosGenerados).contains(n);
             }
-            verify(facturaVentaRepository, times(1)).findMaxNumeroByPuntoVentaNumero(5);
+            verify(facturaVentaRepository, times(1))
+                    .findMaxNumeroByPuntoVentaNumeroAndTipoComprobante(5, TipoComprobante.FACTURA_C);
         } finally {
             pool.shutdownNow();
         }

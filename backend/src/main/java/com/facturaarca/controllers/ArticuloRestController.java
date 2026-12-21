@@ -64,17 +64,18 @@ public class ArticuloRestController {
     }
 
     @GetMapping("/gestion")
-    @Operation(summary = "Listado paginado de artículos para gestión con filtros y precios por lista")
+    @Operation(summary = "Listado paginado de artículos para gestión con filtros, stock y precios por lista")
     public ResponseEntity<RespuestaPaginadaDTO<ArticuloDetalleDTO>> listarGestion(
             @RequestParam(required = false, defaultValue = "") String busqueda,
             @RequestParam(required = false) Long rubroId,
             @RequestParam(required = false) Long marcaId,
+            @RequestParam(defaultValue = "false") boolean soloStockBajo,
             @RequestParam(defaultValue = "false") boolean incluirInactivos,
             @RequestParam(defaultValue = "0") @Min(value = 0, message = "El número de página no puede ser negativo") int pagina,
             @RequestParam(defaultValue = "20") @Min(value = 1, message = "El tamaño de página debe ser al menos 1")
             @Max(value = 100, message = "El tamaño de página no puede ser superior a 100") int tamanio) {
         return ResponseEntity.ok(
-                articuloService.listarGestion(busqueda, rubroId, marcaId, incluirInactivos, pagina, tamanio));
+                articuloService.listarGestion(busqueda, rubroId, marcaId, soloStockBajo, incluirInactivos, pagina, tamanio));
     }
 
     @GetMapping("/{id}")

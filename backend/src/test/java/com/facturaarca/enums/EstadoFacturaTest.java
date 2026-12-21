@@ -25,10 +25,10 @@ class EstadoFacturaTest {
     }
 
     @Test
-    void autorizadaSoloEsAnulable() {
+    void autorizadaEsInmutableFiscalmente() {
         assertThat(EstadoFactura.AUTORIZADA.esEditable()).isFalse();
         assertThat(EstadoFactura.AUTORIZADA.esInformable()).isFalse();
-        assertThat(EstadoFactura.AUTORIZADA.esAnulable()).isTrue();
+        assertThat(EstadoFactura.AUTORIZADA.esAnulable()).isFalse();
         assertThat(EstadoFactura.AUTORIZADA.esEliminable()).isFalse();
     }
 

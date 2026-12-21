@@ -1,5 +1,7 @@
 package com.facturaarca.controllers;
 
+import com.facturaarca.dto.ActualizacionMasivaPreciosRequestDTO;
+import com.facturaarca.dto.ActualizacionMasivaPreciosResponseDTO;
 import com.facturaarca.dto.ArticuloPrecioDTO;
 import com.facturaarca.dto.CondicionIvaDTO;
 import com.facturaarca.dto.ListaPrecioDTO;
@@ -10,6 +12,7 @@ import com.facturaarca.dto.RubroDTO;
 import com.facturaarca.dto.RubroRequestDTO;
 import com.facturaarca.dto.TipoMonedaDTO;
 import com.facturaarca.services.CatalogoService;
+import com.facturaarca.services.ListaPrecioMasivaService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -30,10 +33,11 @@ import java.util.List;
 @RestController
 @RequestMapping("/api")
 @RequiredArgsConstructor
-@Tag(name = "Catálogos", description = "Catálogos auxiliares: listas de precios, rubros, marcas, IVA, monedas y autocompletado")
+@Tag(name = "Catálogos", description = "Listas de precios, actualización masiva, rubros, marcas, IVA y monedas")
 public class CatalogoRestController {
 
     private final CatalogoService catalogoService;
+    private final ListaPrecioMasivaService listaPrecioMasivaService;
 
     @GetMapping("/listas-precio")
     @Operation(summary = "Lista las listas de precios activas")
@@ -53,6 +57,13 @@ public class CatalogoRestController {
             @PathVariable Long id,
             @Valid @RequestBody ListaPrecioRequestDTO request) {
         return ResponseEntity.ok(catalogoService.actualizarListaPrecio(id, request));
+    }
+
+    @PostMapping("/listas-precio/actualizacion-masiva")
+    @Operation(summary = "Previsualiza (aplicar=false) o aplica (aplicar=true) un ajuste porcentual masivo de precios")
+    public ResponseEntity<ActualizacionMasivaPreciosResponseDTO> actualizacionMasivaPrecios(
+            @Valid @RequestBody ActualizacionMasivaPreciosRequestDTO request) {
+        return ResponseEntity.ok(listaPrecioMasivaService.procesarActualizacionMasiva(request));
     }
 
     @GetMapping("/rubros")
