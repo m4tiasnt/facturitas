@@ -95,6 +95,38 @@ export function registerUnauthorizedHandler(fn: () => void): void {
   unauthorizedHandler = fn;
 }
 
+type WakeupListener = (waking: boolean) => void;
+const wakeupListeners = new Set<WakeupListener>();
+let activeWakeupSignals = 0;
+
+function notifyWakeupListeners(): void {
+  const isWaking = activeWakeupSignals > 0;
+  wakeupListeners.forEach((fn) => fn(isWaking));
+}
+
+export function subscribeServerWakeup(fn: WakeupListener): () => void {
+  wakeupListeners.add(fn);
+  fn(activeWakeupSignals > 0);
+  return () => {
+    wakeupListeners.delete(fn);
+  };
+}
+
+const TRANSIENT_WAKEUP_STATUSES = new Set([502, 503, 504]);
+const WAKEUP_RETRY_DELAYS_MS = [2000, 3000, 4000, 5000, 6000];
+const SLOW_REQUEST_THRESHOLD_MS = 2500;
+
+function canRetryOnColdStart(path: string, method?: string): boolean {
+  const m = (method ?? 'GET').toUpperCase();
+  if (m === 'GET' || m === 'HEAD') return true;
+  if (m === 'POST' && path.startsWith('/api/auth/login')) return true;
+  return false;
+}
+
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
 function buildQuery(params: Record<string, unknown>): string {
   const qs = new URLSearchParams();
   Object.entries(params).forEach(([k, v]) => {
@@ -104,6 +136,58 @@ function buildQuery(params: Record<string, unknown>): string {
   });
   const str = qs.toString();
   return str ? `?${str}` : '';
+}
+
+async function fetchWithColdStartRetry(
+  url: string,
+  init: RequestInit,
+  retryable: boolean
+): Promise<Response> {
+  let signaled = false;
+  const markWaking = () => {
+    if (!signaled) {
+      signaled = true;
+      activeWakeupSignals += 1;
+      notifyWakeupListeners();
+    }
+  };
+  const clearWaking = () => {
+    if (signaled) {
+      signaled = false;
+      activeWakeupSignals = Math.max(0, activeWakeupSignals - 1);
+      notifyWakeupListeners();
+    }
+  };
+
+  const slowTimer = setTimeout(markWaking, SLOW_REQUEST_THRESHOLD_MS);
+  const maxAttempts = retryable ? WAKEUP_RETRY_DELAYS_MS.length + 1 : 1;
+
+  try {
+    let lastError: unknown = null;
+    for (let attempt = 0; attempt < maxAttempts; attempt++) {
+      try {
+        const res = await fetch(url, init);
+        if (retryable && TRANSIENT_WAKEUP_STATUSES.has(res.status) && attempt < maxAttempts - 1) {
+          markWaking();
+          await sleep(WAKEUP_RETRY_DELAYS_MS[attempt]);
+          continue;
+        }
+        return res;
+      } catch (err) {
+        lastError = err;
+        if (retryable && attempt < maxAttempts - 1) {
+          markWaking();
+          await sleep(WAKEUP_RETRY_DELAYS_MS[attempt]);
+          continue;
+        }
+        throw err;
+      }
+    }
+    throw lastError ?? new Error('No pudimos conectar con el servidor.');
+  } finally {
+    clearTimeout(slowTimer);
+    clearWaking();
+  }
 }
 
 async function apiFetch<T>(
@@ -119,7 +203,8 @@ async function apiFetch<T>(
     ...(headers as Record<string, string> | undefined),
   };
 
-  const res = await fetch(resolveApiUrl(path), { ...rest, headers: mergedHeaders });
+  const retryable = canRetryOnColdStart(path, rest.method);
+  const res = await fetchWithColdStartRetry(resolveApiUrl(path), { ...rest, headers: mergedHeaders }, retryable);
 
   if (res.status === 401 && !skipAuthRedirect) {
     setStoredToken(null);
@@ -140,6 +225,12 @@ async function apiFetch<T>(
   }
 
   if (!res.ok) {
+    if (TRANSIENT_WAKEUP_STATUSES.has(res.status)) {
+      throw new ApiError(
+        'El servidor está iniciando o temporalmente no disponible. Intentá nuevamente en unos segundos.',
+        res.status
+      );
+    }
     const errObj = (data ?? {}) as { mensaje?: string; message?: string; error?: string; errores?: Record<string, string> };
     const msg =
       errObj.mensaje ||

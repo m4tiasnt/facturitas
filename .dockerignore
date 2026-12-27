@@ -1,0 +1,30 @@
+# Git y herramientas
+.git
+.gitignore
+.agents
+.codex
+.impeccable
+.vscode
+.idea
+
+# Documentación y capturas (no requeridas en el build)
+docs
+*.md
+LICENSE
+
+# Dependencias y artefactos locales
+frontend/node_modules
+frontend/dist
+frontend/tsconfig.tsbuildinfo
+backend/build
+backend/.gradle
+backend/ta_wsfe_cache.xml
+
+# Secretos y certificados locales
+.env
+.env.*
+!.env.example
+**/*.key
+**/*.crt
+**/*.pem
+**/*.p12

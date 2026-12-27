@@ -6,6 +6,7 @@ import {
   getStoredToken,
   registerUnauthorizedHandler,
   setStoredToken,
+  subscribeServerWakeup,
 } from '../api/client';
 import type { ConfigSistema, ConfiguracionEmisor, UsuarioPerfil } from '../types';
 import { getPermissions, type Permissions } from '../utils/permissions';
@@ -15,6 +16,7 @@ interface AuthContextValue {
   configSistema: ConfigSistema | null;
   configEmisor: ConfiguracionEmisor | null;
   isLoading: boolean;
+  isWakingServer: boolean;
   isAdmin: boolean;
   perms: Permissions;
   login: (usuario: string, clave: string) => Promise<UsuarioPerfil>;
@@ -29,6 +31,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [configSistema, setConfigSistema] = useState<ConfigSistema | null>(null);
   const [configEmisor, setConfigEmisor] = useState<ConfiguracionEmisor | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [isWakingServer, setIsWakingServer] = useState(false);
+
+  useEffect(() => subscribeServerWakeup(setIsWakingServer), []);
 
   const logout = useCallback(() => {
     setStoredToken(null);
@@ -106,13 +111,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       configSistema,
       configEmisor,
       isLoading,
+      isWakingServer,
       isAdmin: user?.rol === 'ADMIN',
       perms,
       login,
       logout,
       refreshEmisor,
     }),
-    [user, configSistema, configEmisor, isLoading, perms, login, logout, refreshEmisor]
+    [user, configSistema, configEmisor, isLoading, isWakingServer, perms, login, logout, refreshEmisor]
   );
 
   return (

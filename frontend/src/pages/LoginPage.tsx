@@ -10,7 +10,7 @@ import { isDemoEnvironment, type DemoAccount } from '../features/demo/demoAccoun
 import type { RolUsuario } from '../types';
 
 export function LoginPage() {
-  const { user, configSistema, login, isLoading } = useAuth();
+  const { user, configSistema, login, isLoading, isWakingServer } = useAuth();
   const navigate = useNavigate();
 
   const [usuario, setUsuario] = useState('');
@@ -120,6 +120,20 @@ export function LoginPage() {
             </div>
 
             <form onSubmit={handleSubmit} className="mt-6 space-y-4" noValidate>
+              {isWakingServer && (
+                <motion.div
+                  initial={{ opacity: 0, y: -4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  role="status"
+                  className="flex items-start gap-2.5 rounded-xl border border-[#CBE7DB] bg-[#F1F9F5] px-3.5 py-3 text-[13px] text-[#0F513E]"
+                >
+                  <span className="mt-0.5 h-4 w-4 shrink-0 animate-spin rounded-full border-2 border-[#0F6B54]/25 border-t-[#0F6B54]" />
+                  <span>
+                    Iniciando el servidor… Si la demo estaba en reposo, puede demorar unos segundos la primera vez.
+                  </span>
+                </motion.div>
+              )}
+
               {errorMsg && (
                 <motion.div
                   initial={{ opacity: 0, y: -4 }}
@@ -208,7 +222,7 @@ export function LoginPage() {
                 {submitting ? (
                   <>
                     <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />
-                    <span>Ingresando...</span>
+                    <span>{isWakingServer ? 'Despertando servidor...' : 'Ingresando...'}</span>
                   </>
                 ) : (
                   <>

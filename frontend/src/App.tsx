@@ -36,17 +36,22 @@ function RouteFallback() {
   );
 }
 
-function FullscreenFallback() {
+function FullscreenFallback({ waking = false }: { waking?: boolean }) {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#F5F6F3]">
+    <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-[#F5F6F3] px-6 text-center">
       <div className="h-7 w-7 animate-spin rounded-full border-2 border-[#E2E6DF] border-t-[#0F6B54]" />
+      {waking && (
+        <p className="max-w-xs text-[13px] leading-relaxed text-[#41514B]">
+          Iniciando el servidor… En entornos demo puede demorar unos segundos la primera vez.
+        </p>
+      )}
     </div>
   );
 }
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
-  const { user, isLoading } = useAuth();
-  if (isLoading) return <FullscreenFallback />;
+  const { user, isLoading, isWakingServer } = useAuth();
+  if (isLoading) return <FullscreenFallback waking={isWakingServer} />;
   if (!user) return <Navigate to="/login" replace />;
   return <>{children}</>;
 }
