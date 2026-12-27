@@ -5,8 +5,8 @@ Branch: `v2`
 ## Phase Checklist
 
 - [x] **Phase 1 — Backend Foundation**: Entities, JPA Auditing, `BigDecimal` precision, Flyway migrations, Spring Security + JWT, pluggable `ArcaGateway`, OpenAPI/Swagger UI
-- [x] **Phase 2 — Backend Feature Expansion**: Dashboard KPIs & charts API, full CRUD endpoints (Clientes, Artículos/Precios, Rubros, Marcas, Listas de Precio, Puntos de Venta, Usuarios), and JUnit 5 + Mockito / WebMvcTest automated test suite
-- [ ] **Phase 3 — React + TypeScript + Vite Frontend Overhaul**: Login flow, JWT interceptor, route guards, role-aware navigation, Dashboard, full CRUD screens, client default IVA auto-fill, polish & QA
+- [x] **Phase 2 — Backend Feature Expansion**: Dashboard KPIs & charts API, full CRUD endpoints (Clientes, Artículos/Precios, Rubros, Marcas, Listas de Precio, Puntos de Venta, Usuarios), V3 full Argentine billing/stock/cobros/presupuestos, V4 4-role RBAC (`ADMIN`, `ENCARGADO`, `FACTURADOR`, `CONTADOR`), V5 append-only `auditoria_eventos` + CSV export, V6 `abonos_mensuales` + Recibo X PDF + Libro IVA Ventas (Excel & TXT ARCA) + `aliasCbu`, V7 public share tokens (`/p/:token`, `/c/:token`), V8 audit hardening, seed integrity, partial unique & FK indexes, and 74 JUnit 5 + Mockito / WebMvcTest automated tests
+- [x] **Phase 3 — React + TypeScript + Vite Frontend Overhaul**: Complete React 19 + TypeScript + Tailwind CSS v4 + Motion migration (`Estudio Verde` + new geometric medialuna brand), route-level `React.lazy` code-splitting, Architectural Split Login (zero PII), JWT interceptor, 4-role guards, `⌘K` Command Palette, Dashboard with Monotributo 12-month gauge, Comprobantes + Abonos mensuales + Libro IVA Ventas modal + slide-over detail with Audit Traceability & WhatsApp Level 1 (PDF + WhatsApp + payment reminders), Nuevo Comprobante (auto A/B/C letter, Consumidor Final `clienteId: null`, local draft recovery, live CUIT Módulo 11 validation), Presupuestos (1-click convert + WhatsApp), Cobranzas (Cobros recibidos with Recibo X PDF + WhatsApp, Cuenta corriente), Clientes, Artículos & Stock (movements, history drawer, bulk price update), Listas y Catálogos, Auditoría, Puntos de Venta, Usuarios (per-user defaults), Configuración Fiscal (Monotributo scales + Alias/CBU), and `DESIGN.md`
 - [ ] **Phase 4 — Docker, CI, Free Deployment & Public Demo Layer**: Multi-stage Dockerfiles, Docker Compose, GitHub Actions CI, cloud deployment configuration, and public demo showcase
 
 ---
@@ -816,3 +816,86 @@ Request (`UsuarioResetClaveRequestDTO`):
 ```
 - `clave`: 6–100 chars (stored BCrypt-hashed).
 - Response `204 No Content`.
+
+
+---
+
+## Backend V3 Expansion & Phase 3 Frontend Summary
+
+### Backend V3 Additions (`V3__v2_full_billing_and_stock.sql`)
+- **Fiscal A/B/C & Notas de Crédito/Débito**: `TipoComprobante` (`FACTURA_A/B/C`, `NOTA_CREDITO_A/B/C`, `NOTA_DEBITO_A/B/C`), `ConceptoFactura` (`PRODUCTOS`, `SERVICIOS`, `PRODUCTOS_Y_SERVICIOS`) with service dates, per-line `alicuotaIva`, zero fake IVA on Factura C, `POST /api/facturas/{id}/nota-credito`, `POST /api/facturas/{id}/duplicar`, and upgraded `GET /api/facturas` flexible search & filters.
+- **Stock & Inventory**: `tipo` (`PRODUCTO`/`SERVICIO`), `controlaStock`, `stockActual`, `stockMinimo`, `unidadMedida`, `costo`, `alicuotaIva`, append-only `movimientos_stock`, automatic deduction on ARCA authorization, automatic restock on Nota de Crédito, and `GET/POST /api/stock/movimientos`.
+- **Cobros & Cuenta Corriente**: `condicionVenta` (`CONTADO`/`CUENTA_CORRIENTE`), `estadoCobro`, `cobros` table with partial/full payments (`MedioPago`), auto-cobro on Contado, `GET/POST/DELETE /api/cobros`, and `GET /api/cobros/cuenta-corriente/{clienteId}`.
+- **Presupuestos**: `presupuestos` + `presupuesto_detalles`, PDF export (`GET /api/presupuestos/{id}/pdf`), and 1-click conversion (`POST /api/presupuestos/{id}/convertir-factura`).
+- **Emitter Config & Bulk Tools**: `configuracion_emisor` (`GET/PUT /api/config/emisor`), PII-free `GET /api/config/sistema`, Monotributo 12-month rolling metrics on `/api/dashboard/resumen`, per-user default PdV/Lista (`Usuario`), per-client default price list (`Cliente`), and `POST /api/listas-precio/actualizacion-masiva` (dry-run preview + rounding).
+- **Backend Verification**: `.\gradlew.bat test bootJar` — **56 passed, 0 failures** (`JDK 21`).
+
+### Phase 3 Frontend Overhaul (`frontend/`)
+- Migrated from vanilla HTML/TS to **React 19 + TypeScript + Vite 6 + Tailwind CSS v4 + Motion 12 + Lucide**.
+- Implemented **Estudio Verde** design system (documented in [`DESIGN.md`](../DESIGN.md)), self-hosted `IBM Plex Mono` for machine codes + `Switzer` `tabular-nums` for UI and financial figures, and integrated the new pure-vector dome-up 3-segment geometric *medialuna* brand (`docs/brand/`).
+- Built standardized primitives: `<BrandLogo />` (pure-vector flat `<path>`, zero `<mask>`, optically thinned ~3% for dark `#132520` surfaces), portalized `<Select />` (auto-flip upward, multi-line sublabels), `<EntityExplorerModal />` (6 rows/page + inline quick-create), `<CuitValidationHint />` (real Módulo 11 validator), `<Modal />`, `<ConfirmModal />`, `<SlideOver />`, `<FiscalStamp />`, `<StatusPill />`, `<CopyButton />`, `<CommandPalette />` (OS-aware `Ctrl K` / `⌘K`), `<AppShell />`, `<LibroIvaModal />`, and `<AbonosSection />`.
+- Built all 12 dedicated pages with route-level `React.lazy` code-splitting (`index` bundle ~300 kB / `94 kB` gzip, zero chunk warnings): `LoginPage`, `DashboardPage`, `ComprobantesPage`, `NuevoComprobantePage`, `PresupuestosPage`, `CobrosPage` (*Cobranzas*), `ClientesPage`, `ArticulosPage`, `CatalogosPage`, `AuditoriaPage`, `PuntosVentaPage`, `UsuariosPage`, and `ConfiguracionPage`.
+- **Frontend Verification**: `npm run build` (`tsc -b && vite build`) — **0 errors**; `impeccable detect src --json` — **`[]` (0 findings)**.
+
+---
+
+## Backend V4–V6 Expansion & Updated API Contract (2026-12-27)
+
+### Database Migrations Summary (`backend/src/main/resources/db/migration/`)
+| Migration | Scope |
+| :--- | :--- |
+| `V1__init_schema.sql` | Initial `model` schema (14 tables, `NUMERIC(14,2)`, constraints & indexes) |
+| `V2__seed_data.sql` | Demo seed users (`admin`, `facturador`, etc.), catalogs, clients, articles, 30 multi-month invoices |
+| `V3__v2_full_billing_and_stock.sql` | `configuracion_emisor`, per-user/client defaults, stock + `movimientos_stock`, A/B/C/NC/ND + `concepto`, `cobros`, `presupuestos` |
+| `V4__roles_encargado_contador.sql` | Adds `ENCARGADO` and `CONTADOR` roles + seeds `encargado` and `contador` demo accounts |
+| `V5__auditoria_eventos.sql` | Append-only `model.auditoria_eventos` with composite B-Tree indexes + backfill from existing invoices/payments |
+| `V6__abonos_y_datos_pago.sql` | `alias_cbu` & `titular_cuenta` on `configuracion_emisor`; `abonos_mensuales` + `abono_detalle` + 1 active seed subscription |
+
+### Updated 4-Role RBAC Matrix (`SecurityConfig.java`)
+| Endpoint Pattern | Methods | Allowed Roles |
+| :--- | :--- | :--- |
+| `/api/auth/login`, `/api/config/sistema`, `/actuator/health`, `/swagger-ui/**` | `GET` / `POST` | Public |
+| `/api/auth/me`, `/api/auth/cambiar-clave` | `GET` / `PUT` | Any authenticated user |
+| `/api/usuarios/**`, `PUT /api/config/emisor`, write `/api/puntos-venta/**` | `GET`/`POST`/`PUT`/`PATCH`/`DELETE` | `ADMIN` only |
+| `/api/auditoria`, `/api/auditoria/export/csv` | `GET` | `ADMIN`, `CONTADOR` |
+| `/api/auditoria/entidad/**` | `GET` | Any authenticated user |
+| Write `/api/articulos/**`, `/api/listas-precio/**`, `/api/rubros/**`, `/api/marcas/**`, `/api/stock/**`, `POST /api/facturas/*/nota-credito`, `POST /api/facturas/*/anular` | Write | `ADMIN`, `ENCARGADO` |
+| Write `/api/facturas/**`, `/api/presupuestos/**`, `/api/cobros/**`, `/api/abonos/**`, `/api/clientes/**` | Write | `ADMIN`, `ENCARGADO`, `FACTURADOR` |
+| All other `GET /api/**` | `GET` | Any authenticated user (`CONTADOR` is strictly read-only) |
+
+### Updated Seed Credentials (`V2` + `V4`)
+- `admin` / `admin123` (`ADMIN`)
+- `encargado` / `facturador123` (`ENCARGADO`)
+- `facturador` / `facturador123` (`FACTURADOR`)
+- `contador` / `facturador123` (`CONTADOR`)
+
+### New REST Endpoints (V4–V6)
+| Method | Endpoint | Description |
+| :--- | :--- | :--- |
+| `PUT` | `/api/auth/cambiar-clave` | Authenticated user changes own password (`claveActual`, `claveNueva`), logs `ACCESO/CAMBIAR_CLAVE`. |
+| `GET` | `/api/auditoria` | Paginated audit log using JPA `Specification` (`modulo`, `accion`, `severidad`, `usuarioId`, `entidadTipo`, `entidadId`, `fechaDesde`, `fechaHasta`, `busqueda`). |
+| `GET` | `/api/auditoria/entidad/{entidadTipo}/{entidadId}` | Top 50 chronological audit events for a specific entity (e.g. `FACTURA_VENTA/{id}` in slide-over drawer). |
+| `GET` | `/api/auditoria/export/csv` | Exports filtered audit events to UTF-8 BOM CSV (`auditoria-facturitas.csv`). |
+| `GET` | `/api/cobros/{id}/pdf` | Downloads non-fiscal **Recibo X** A4 PDF (`REC-00000001`) with Facturitas footer brand mark. |
+| `GET` | `/api/reportes/libro-iva-ventas?anio=&mes=` | Live monthly Subdiario IVA Ventas JSON (netos & débito fiscal by `21%`/`10.5%`/`27%`/`Exento`, NC subtracted). |
+| `GET` | `/api/reportes/libro-iva-ventas/excel?anio=&mes=` | Multi-sheet `.xlsx` (`Libro IVA Ventas` + `Resumen por Alícuota`). |
+| `GET` | `/api/reportes/libro-iva-ventas/txt?anio=&mes=` | ARCA RG 4597 fixed-width TXT (`LIBRO_IVA_DIGITAL_VENTAS_CBTE_YYYYMM.txt`). |
+| `GET` | `/api/abonos` | Lists all recurring subscriptions with `pendientePeriodoActual` and `importeEstimado`. |
+| `POST` | `/api/abonos` | Creates a recurring subscription (`MENSUAL`, `BIMESTRAL`, `TRIMESTRAL`). |
+| `POST` | `/api/abonos/desde-factura/{facturaId}` | Creates a monthly subscription directly from an existing invoice. |
+| `PUT` | `/api/abonos/{id}` | Updates an existing subscription. |
+| `PATCH` | `/api/abonos/{id}/activo` | Pauses/resumes a subscription (`{ "activo": boolean }`). |
+| `DELETE` | `/api/abonos/{id}` | Soft-deletes a subscription. |
+| `POST` | `/api/abonos/generar-pendientes` | Generates draft invoices for all active pending subscriptions for the current month and logs an audit event. |
+
+### Updated DTO Additions
+- `ConfiguracionEmisorDTO` / `ConfiguracionEmisorRequestDTO`: added optional `aliasCbu` and `titularCuenta` (printed on invoice PDFs and injected into WhatsApp reminders).
+- `FacturaVentaDTO`: added `usuarioCargaNombre` and `usuarioModificacionNombre`.
+- `CobroDTO`: added `clienteTelefono` and `facturaSaldoActual`.
+- `CuentaCorrienteClienteDTO`: added `clienteTelefono`.
+
+### Runtime & Test Verification (2026-12-27)
+- **PostgreSQL 18 (local Windows service `postgresql-x64-18`):** DB `factura_arca`, schema `model`, `postgres`/`postgres`, Flyway applied cleanly through `V6`.
+- **Backend:** `$env:JAVA_HOME="C:\Program Files\Java\jdk-21.0.12.1"; .\gradlew.bat test bootJar` — **BUILD SUCCESSFUL** (all tests passing). Live smoke tests verified `200 OK` on `/actuator/health`, `/api/auditoria`, `/api/auditoria/export/csv`, `/api/reportes/libro-iva-ventas` (JSON/Excel/TXT), `/api/abonos`, `/api/cobros/{id}/pdf`, `/api/facturas/1/pdf`, and `400` validation on `/api/auth/cambiar-clave`.
+- **Frontend:** `npm run build` (`tsc -b && vite build`) — **0 errors**, `index` chunk `299.75 kB` (`94.26 kB` gzip), `impeccable detect src --json` = `[]`.
+- **Next Phase:** **Phase 4 — Docker, CI (GitHub Actions), Free Deployment & Public Demo Layer** (plus optional Login left-panel commercial copy polish if requested by the user).

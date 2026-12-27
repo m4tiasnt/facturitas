@@ -4,175 +4,109 @@
   <img alt="Facturitas" src="./docs/brand/facturitas-horizontal-light.svg" width="340" />
 </picture>
 
-**Facturitas** is a full-stack electronic invoicing platform integrated in real time with **ARCA / AFIP** (Argentina's national tax authority) via **WSAA** and **WSFEv1** — built with **Java 21**, **Spring Boot 3**, **PostgreSQL**, **TypeScript**, and **Vite**.
+**Facturitas v2.0** is a full-stack **ARCA / AFIP electronic invoicing**, **quotes**, **recurring subscriptions**, **collections & accounts receivable**, **inventory**, and **audit trail** platform built for Argentine SMBs and accountants — powered by **Java 21**, **Spring Boot 3.2**, **PostgreSQL**, **Flyway**, **React 19**, **TypeScript**, **Tailwind CSS v4**, and **Vite 6**.
 
 ![Java 21](https://img.shields.io/badge/Java-21-ED8B00?logo=openjdk&logoColor=white)
 ![Spring Boot 3](https://img.shields.io/badge/Spring%20Boot-3.2-6DB33F?logo=springboot&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-14+-4169E1?logo=postgresql&logoColor=white)
+![React 19](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=132520)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)
 ![Vite](https://img.shields.io/badge/Vite-6-646CFF?logo=vite&logoColor=white)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
-[![Español](https://img.shields.io/badge/Lang-Espa%C3%B1ol-1E40AF)](README.md)
+[![Español](https://img.shields.io/badge/Lang-Espa%C3%B1ol-0F6B54)](README.md)
 
 ---
 
-## Highlights
+## v2.0 Highlights
 
-- **Real Fiscal Integration (ARCA / AFIP):** Signs *Login Ticket Requests* (TRA) in PKCS#7/CMS with **BouncyCastle**, caches and refreshes **WSAA** access tickets with automatic retry, and requests **CAE** authorization through **WSFEv1** (`JAX-WS`).
-- **Concurrency & Transactional Isolation:** Synchronizes invoice numbering per point of sale and isolates each invoice in its own transaction (`TransactionTemplate`) across single and batch submissions.
-- **Strict Fiscal State Machine:** Enforces lifecycle rules (`BORRADOR`, `EN_PROCESO`, `AUTORIZADA`, `RECHAZADA`, `ANULADA`) for **Factura C (Code 011)** invoices in Argentine Pesos (`ARS`).
-- **Documents & Reporting:** Generates **Factura C PDFs** with official **fiscal QR codes** (iText 9) and exports consolidated reports in **PDF** and **Excel (`.xlsx`)** (Apache POI).
-- **Modular Frontend (Zero Heavy Frameworks):** Decoupled **TypeScript + Vite** architecture with domain HTTP services, paginated client/item search modals, reactive totals, and XSS-safe DOM rendering.
-
----
-
-## Preview
-
-| Invoice listing, filters & batch submission | Invoice creation & reactive totals |
-| :---: | :---: |
-| ![Invoice listing](docs/screenshots/listado.png) | ![Create invoice form](docs/screenshots/formulario.png) |
-
-| ARCA-authorized invoice with CAE | Generated Factura C PDF with fiscal QR |
-| :---: | :---: |
-| ![ARCA-authorized invoice detail](docs/screenshots/detalle-autorizada.png) | ![Factura C PDF with official ARCA QR code](docs/screenshots/factura-c-pdf.png) |
+- **Pluggable ARCA / AFIP Gateway (`ArcaGateway`):** Ships ready to run with zero certificates via `ArcaSimuladoGateway` (default) and switches seamlessly to live **WSAA** (PKCS#7/CMS via BouncyCastle) + **WSFEv1** SOAP authorization under the `arca-real` Spring profile.
+- **Full A / B / C Invoicing & Credit/Debit Notes:** Automatic fiscal letter resolution based on emitter/recipient VAT status, real per-line VAT rates (`21%`, `10.5%`, `27%`, `0%`), anonymous **Consumidor Final** sales (`clienteId: null`), live Argentine **CUIT/CUIL Modulo-11** validation, single & batch ARCA submission (per-invoice transactional isolation), and official A4 PDFs with fiscal QR codes.
+- **Recurring Monthly Subscriptions (`Abonos mensuales`):** Monthly/bimonthly/quarterly templates (creatable from scratch or in 1 click from any existing invoice) with batch draft generation ready for bulk ARCA authorization.
+- **Quotes, Public Share Links & Collections (`Presupuestos` & `Cobranzas`):** Non-fiscal quote PDFs with 1-click conversion to draft invoices, **public read-only links** (`/p/:token` with online client approve/reject and `/c/:token` for authorized invoices); partial/full payment ledger, **Recibo X PDF** generation, running-balance client **Cuenta corriente**, and direct **WhatsApp Level 1** workflows (PDF + WhatsApp, payment receipts, and balance reminders with Alias/CBU).
+- **Live Inventory & Pricing Tools:** Products & services, append-only `movimientos_stock` ledger with automatic deduction on sale authorization and restocking on Credit Notes, low-stock alerts, and bulk percentage price updates with dry-run preview & rounding.
+- **Accounting & Immutable Audit Trail:** Rolling 12-month **Monotributo** recategorization gauge, **Libro IVA Ventas** (aliquot breakdown, multi-sheet `.xlsx`, and ARCA **Libro IVA Digital `.txt`**), and an immutable `auditoria_eventos` ledger with field-level `before → after` diffs, CSV export, and per-invoice traceability timeline.
+- **JWT Auth + 4-Role RBAC:** `ADMIN`, `ENCARGADO`, `FACTURADOR`, and read-only `CONTADOR`, with self-service password change (`PUT /api/auth/cambiar-clave`) and admin temporary password reset (zero SMTP required).
+- **`Estudio Verde` Frontend:** React 19 + Tailwind CSS v4 + Motion 12, route-level `React.lazy` code-splitting, OS-aware global Command Palette (`Ctrl K` / `⌘K`), per-user local draft recovery, and zero UI audit findings.
 
 ---
 
-## Invoice State Machine
+## Invoice Lifecycle
 
-Every invoice follows strict lifecycle rules enforced by `EstadoFactura`:
-
-| State | Edit | Submit to ARCA | Void (`ANULAR`) | Delete |
-| :--- | :---: | :---: | :---: | :---: |
-| **BORRADOR** *(Draft)* | Yes | Yes | Yes | Yes (hard delete) |
-| **EN_PROCESO** *(Processing)* | No | No | No | No |
-| **AUTORIZADA** *(Authorized)* | No | No | Yes | No |
-| **RECHAZADA** *(Rejected)* | Yes | Yes | Yes | No |
-| **ANULADA** *(Voided)* | No | No | No | No |
-
-- Correlative invoice numbers and issue dates are assigned only upon ARCA authorization; drafts remain unnumbered (`Borrador #ID`).
+| Status | Edit | Authorize ARCA | Credit Note | Void | Delete |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **BORRADOR** | Yes | Yes | No | Yes | Yes (hard delete) |
+| **EN_PROCESO** | No | No | No | No | No |
+| **AUTORIZADA** | No | No | Yes (issues linked NC) | No | No |
+| **RECHAZADA** | Yes | Yes | No | Yes | No |
+| **ANULADA** | No | No | No | No | No |
 
 ---
 
 ## Quick Start
 
 ### Prerequisites
-- **Java 17–21** (JDK 21 recommended)
-- **Node.js 18+** with `npm`
-- **PostgreSQL 14+**
-- **ARCA / AFIP Testing (Homologación) X.509 Certificate & Private Key** *(optional for local draft & catalog management)*
+- **Java 21** (`JAVA_HOME` pointing to JDK 21 — required by Gradle 8.7)
+- **Node.js 20+** with `npm`
+- **PostgreSQL 14+** (tested on PostgreSQL 18)
+- *(Optional)* ARCA Homologación X.509 certificate & private key only if enabling the `arca-real` profile.
 
 ### 1. Database
 ```sql
 CREATE DATABASE factura_arca;
 ```
-Configure connection credentials via environment variables (`DB_URL`, `DB_USERNAME`, `DB_PASSWORD`) or in `backend/src/main/resources/application.properties`. The `model` schema and demo seed data (`poblar_db.sql`) are initialized automatically on startup.
+Defaults to `jdbc:postgresql://localhost:5432/factura_arca` (`postgres` / `postgres`, configurable via `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`). **Flyway** runs migrations `V1`–`V8` and seeds realistic demo data on startup.
 
-### 2. ARCA / AFIP Credentials
-Place locally inside `backend/` (gitignored):
-- `backend/afip_private.key` — Unencrypted OpenSSL RSA private key.
-- `backend/afip_certificado.crt` — Testing X.509 certificate issued by ARCA.
-
-Set the required `ARCA_CUIT` environment variable (digits only) before starting the backend.
-
-### 3. Backend (Spring Boot)
+### 2. Backend (Spring Boot)
 ```powershell
-# PowerShell
-$env:ARCA_CUIT="YOUR_CUIT_WITHOUT_DASHES"
+# PowerShell (Windows) — point JAVA_HOME to your local JDK 21 installation
+$env:JAVA_HOME="<path-to-jdk-21>"
 cd backend
 .\gradlew.bat bootRun
 ```
 ```bash
 # Linux / macOS
 cd backend
-ARCA_CUIT=YOUR_CUIT_WITHOUT_DASHES ./gradlew bootRun
+./gradlew bootRun
 ```
-REST API available at `http://localhost:8080/api/facturas`.
+- REST API: `http://localhost:8080/api`
+- Swagger UI: `http://localhost:8080/swagger-ui.html`
+- Health: `http://localhost:8080/actuator/health`
+- Demo quick-fill panel on `/login`: opt-in via `APP_DEMO_MODE=true` (strictly disabled outside `SIMULACION`).
 
-### 4. Frontend (TypeScript + Vite)
+> To connect to **live ARCA Homologación**, place `backend/afip_private.key` and `backend/afip_certificado.crt` (gitignored), set `ARCA_CUIT`, and start with `--args='--spring.profiles.active=arca-real'`.
+
+### 3. Frontend (React + Vite)
 ```bash
 cd frontend
 npm install
 npm run dev
 ```
-Web client available at `http://localhost:5173`.
+Web app available at `http://localhost:5173`.
+
+### Seed Accounts (`V2` + `V4`)
+
+| Username | Password | Role | Access Scope |
+| :--- | :--- | :--- | :--- |
+| `admin` | `admin123` | `ADMIN` | Full access, users, points of sale, fiscal config & audit log |
+| `encargado` | `facturador123` | `ENCARGADO` | Commercial ops + catalog, stock, bulk price updates & credit notes |
+| `facturador` | `facturador123` | `FACTURADOR` | Invoicing, quotes, subscriptions, collections & clients |
+| `contador` | `facturador123` | `CONTADOR` | Read-only: financial KPIs, Monotributo, reports, Libro IVA Ventas & audit log |
 
 ---
 
-## Technical Reference
+## Documentation Index
 
-<details>
-<summary><strong>Project Structure</strong></summary>
-
-```text
-.
-├── backend/                                  # REST API (Spring Boot 3 + JPA + PostgreSQL + JAX-WS)
-│   ├── src/main/java/com/facturaarca/
-│   │   ├── arca/                             # ArcaWsaaClient (PKCS#7), ArcaWsfeClient (SOAP)
-│   │   ├── wsfe/                             # SOAP classes generated from official WSDL
-│   │   ├── config/                           # MVC & CORS config (WebConfig)
-│   │   ├── controllers/                      # REST controllers & global error handler
-│   │   ├── dto/                              # Request, response & pagination DTOs
-│   │   ├── entities/                         # Domain JPA entities
-│   │   ├── enums/                            # EstadoFactura & business rules
-│   │   ├── repository/                       # Spring Data JPA repositories
-│   │   ├── services/                         # FacturaService, ArcaService, FacturaPdfService, ReporteService, CatalogoService, ClienteService
-│   │   └── util/                             # Formatting & SQL escaping helpers
-│   └── src/main/resources/
-│       ├── application.properties
-│       └── poblar_db.sql
-└── frontend/                                 # Web Client (TypeScript + HTML5 + Vite)
-    ├── index.html / listado.ts               # Invoice listing, filters & batch submission
-    ├── factura.html / factura.ts             # Create, edit & detail view
-    ├── components/                           # Paginated modals, reactive table, toasts, paginator
-    ├── models/                               # Domain models & API DTOs
-    ├── services/                             # Domain-separated HTTP clients
-    └── utils/                                # Calculations, formatting & DOM helpers
-```
-
-</details>
-
-<details>
-<summary><strong>REST API Endpoints</strong></summary>
-
-#### Invoicing
-| Method | Endpoint | Description |
-| :--- | :--- | :--- |
-| `GET` | `/api/facturas` | Paginated listing with filters (`fechaDesde`, `fechaHasta`, `estado`, `montoMinimo`, `clienteId`, `busqueda`, `informadaArca`, `pagina`, `tamanio`). |
-| `GET` | `/api/facturas/{id}` | Full invoice detail with line items and totals. |
-| `GET` | `/api/facturas/{id}/pdf` | Download individual Factura C PDF with fiscal QR code. |
-| `POST` | `/api/facturas` | Create a new draft invoice (`BORRADOR`). |
-| `PUT` | `/api/facturas/{id}` | Edit a `BORRADOR` or `RECHAZADA` invoice. |
-| `DELETE` | `/api/facturas/{id}` | Hard-delete a `BORRADOR` invoice. |
-| `POST` | `/api/facturas/{id}/anular` | Void an invoice (`BORRADOR`, `RECHAZADA`, or `AUTORIZADA`). |
-| `POST` | `/api/facturas/{id}/informar-arca` | Request CAE via WSFEv1 and persist the fiscal result. |
-| `POST` | `/api/facturas/informar-arca-lote` | Batch-submit invoices to ARCA with atomic per-invoice server orchestration. |
-
-#### Catalogs & Search
-| Method | Endpoint | Description |
-| :--- | :--- | :--- |
-| `GET` | `/api/clientes/buscar` | Paginated client search by business name or CUIT. |
-| `GET` | `/api/articulos` | Item search filtered by price list (min 3 characters). |
-| `GET` | `/api/articulos/buscar` | Paginated item search by code, name, or brand + price list. |
-| `GET` | `/api/articulos/{id}/listas-precio` | Available price lists for an item. |
-| `GET` | `/api/listas-precio` | Active price lists catalog. |
-| `GET` | `/api/puntos-venta` | Configured points of sale catalog. |
-| `GET` | `/api/condiciones-iva` | VAT conditions catalog (AFIP). |
-| `GET` | `/api/tipos-moneda` | Currencies catalog (ARS). |
-
-#### Consolidated Reports
-| Method | Endpoint | Description |
-| :--- | :--- | :--- |
-| `GET` | `/api/reportes/facturas/pdf` | Consolidated landscape PDF report. |
-| `GET` | `/api/reportes/facturas/excel` | Consolidated Microsoft Excel (`.xlsx`) report. |
-
-</details>
+- **[`DESIGN.md`](./DESIGN.md)** — *Estudio Verde* design system, typography, brand emblem & interaction patterns.
+- **[`PRODUCT.md`](./PRODUCT.md)** — Product purpose, personas, capabilities, and scope constraints.
+- **[`docs/v2-tracker.md`](./docs/v2-tracker.md)** — Phase 1–4 tracker, Flyway `V1`–`V8` log, and complete REST API contract.
+- **[`docs/v2-frontend-handoff.md`](./docs/v2-frontend-handoff.md)** — Complete architecture & context handoff for upcoming Phase 4 (Docker, CI & deployment).
+- **[`docs/brand/BRAND-GUIDELINES.md`](./docs/brand/BRAND-GUIDELINES.md)** — Brand mark specifications and color rules.
 
 ---
 
 ## Team & Project Origin
 
-Built as a team capstone for the **Software Development** course at **UTN FRM (Universidad Tecnológica Nacional — Facultad Regional Mendoza)**.
+Originally built for the **Software Development** course at **UTN FRM (Universidad Tecnológica Nacional — Facultad Regional Mendoza)** and evolved into **Facturitas v2.0**.
 
-- **Team:** Franco Castellarin, Matías Oliva, Thiago Sinatra, Mailén Claros, and Karina Vega.
+- **Original Team:** Franco Castellarin, Matías Oliva, Thiago Sinatra, Mailén Claros, and Karina Vega.
 - **Original coursework repository:** [TPs-Desarrollo-de-Software](https://github.com/m4tiasnt/TPs-Desarrollo-de-Software)
