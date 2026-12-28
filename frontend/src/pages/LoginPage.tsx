@@ -128,9 +128,14 @@ export function LoginPage() {
                   className="flex items-start gap-2.5 rounded-xl border border-[#CBE7DB] bg-[#F1F9F5] px-3.5 py-3 text-[13px] text-[#0F513E]"
                 >
                   <span className="mt-0.5 h-4 w-4 shrink-0 animate-spin rounded-full border-2 border-[#0F6B54]/25 border-t-[#0F6B54]" />
-                  <span>
-                    Iniciando el servidor… Si la demo estaba en reposo, puede demorar unos segundos la primera vez.
-                  </span>
+                  <div className="leading-snug">
+                    <p className="font-medium text-[#0F513E]">
+                      Por favor esperá un momento…
+                    </p>
+                    <p className="mt-0.5 text-[12.5px] text-[#2F6A57]">
+                      Estamos despertando el servidor; puede tardar unos segundos la primera vez.
+                    </p>
+                  </div>
                 </motion.div>
               )}
 
