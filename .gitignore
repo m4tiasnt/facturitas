@@ -21,6 +21,10 @@ build/
 .vscode/
 .impeccable/
 .codex/
+.agents/
+AGENTS.md
+docs/v2-tracker.md
+docs/v2-frontend-handoff.md
 *.iml
 .DS_Store
 Thumbs.db

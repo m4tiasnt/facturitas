@@ -4,29 +4,46 @@
   <img alt="Facturitas" src="./docs/brand/facturitas-horizontal-light.svg" width="340" />
 </picture>
 
-**Facturitas v2.0** is a full-stack **ARCA / AFIP electronic invoicing**, **quotes**, **recurring subscriptions**, **collections & accounts receivable**, **inventory**, and **audit trail** platform built for Argentine SMBs and accountants — powered by **Java 21**, **Spring Boot 3.2**, **PostgreSQL**, **Flyway**, **React 19**, **TypeScript**, **Tailwind CSS v4**, and **Vite 6**.
+**Facturitas v2.0** is a full-stack commercial operations and **ARCA / AFIP electronic invoicing** platform for Argentine SMBs, studios, and accountants: A/B/C invoices, credit/debit notes, quotes, recurring subscriptions, collections, accounts receivable, inventory, and audit trail.
 
 ![Java 21](https://img.shields.io/badge/Java-21-ED8B00?logo=openjdk&logoColor=white)
-![Spring Boot 3](https://img.shields.io/badge/Spring%20Boot-3.2-6DB33F?logo=springboot&logoColor=white)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-14+-4169E1?logo=postgresql&logoColor=white)
+![Spring Boot 3.2](https://img.shields.io/badge/Spring%20Boot-3.2-6DB33F?logo=springboot&logoColor=white)
+![PostgreSQL 14+](https://img.shields.io/badge/PostgreSQL-14+-4169E1?logo=postgresql&logoColor=white)
 ![React 19](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=132520)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)
-![Vite](https://img.shields.io/badge/Vite-6-646CFF?logo=vite&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-Ready-2496ED?logo=docker&logoColor=white)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 [![Español](https://img.shields.io/badge/Lang-Espa%C3%B1ol-0F6B54)](README.md)
 
 ---
 
-## v2.0 Highlights
+## Key Capabilities
 
-- **Pluggable ARCA / AFIP Gateway (`ArcaGateway`):** Ships ready to run with zero certificates via `ArcaSimuladoGateway` (default) and switches seamlessly to live **WSAA** (PKCS#7/CMS via BouncyCastle) + **WSFEv1** SOAP authorization under the `arca-real` Spring profile.
-- **Full A / B / C Invoicing & Credit/Debit Notes:** Automatic fiscal letter resolution based on emitter/recipient VAT status, real per-line VAT rates (`21%`, `10.5%`, `27%`, `0%`), anonymous **Consumidor Final** sales (`clienteId: null`), live Argentine **CUIT/CUIL Modulo-11** validation, single & batch ARCA submission (per-invoice transactional isolation), and official A4 PDFs with fiscal QR codes.
-- **Recurring Monthly Subscriptions (`Abonos mensuales`):** Monthly/bimonthly/quarterly templates (creatable from scratch or in 1 click from any existing invoice) with batch draft generation ready for bulk ARCA authorization.
-- **Quotes, Public Share Links & Collections (`Presupuestos` & `Cobranzas`):** Non-fiscal quote PDFs with 1-click conversion to draft invoices, **public read-only links** (`/p/:token` with online client approve/reject and `/c/:token` for authorized invoices); partial/full payment ledger, **Recibo X PDF** generation, running-balance client **Cuenta corriente**, and direct **WhatsApp Level 1** workflows (PDF + WhatsApp, payment receipts, and balance reminders with Alias/CBU).
-- **Live Inventory & Pricing Tools:** Products & services, append-only `movimientos_stock` ledger with automatic deduction on sale authorization and restocking on Credit Notes, low-stock alerts, and bulk percentage price updates with dry-run preview & rounding.
-- **Accounting & Immutable Audit Trail:** Rolling 12-month **Monotributo** recategorization gauge, **Libro IVA Ventas** (aliquot breakdown, multi-sheet `.xlsx`, and ARCA **Libro IVA Digital `.txt`**), and an immutable `auditoria_eventos` ledger with field-level `before → after` diffs, CSV export, and per-invoice traceability timeline.
-- **JWT Auth + 4-Role RBAC:** `ADMIN`, `ENCARGADO`, `FACTURADOR`, and read-only `CONTADOR`, with self-service password change (`PUT /api/auth/cambiar-clave`) and admin temporary password reset (zero SMTP required).
-- **`Estudio Verde` Frontend:** React 19 + Tailwind CSS v4 + Motion 12, route-level `React.lazy` code-splitting, OS-aware global Command Palette (`Ctrl K` / `⌘K`), per-user local draft recovery, and zero UI audit findings.
+### Electronic Invoicing & ARCA / AFIP
+- **Pluggable ARCA Gateway (`ArcaGateway`):** works out of the box with zero certificates via `ArcaSimuladoGateway` (default) and switches to live **Homologación / Producción** under the `arca-real` profile (**WSAA** PKCS#7/CMS via BouncyCastle + **WSFEv1** SOAP).
+- **A / B / C Invoices & Credit/Debit Notes:** automatic fiscal letter resolution by emitter/recipient VAT condition, per-line VAT breakdown (`21%`, `10.5%`, `27%`, `0%`), quick **Consumidor Final** sales, live Argentine **CUIT/CUIL Modulo-11** validation, single & batch submission, and A4 PDFs with fiscal QR codes.
+- **Fiscal Immutability:** `AUTORIZADA` invoices can never be edited or deleted; corrections are handled through linked electronic Credit Notes (`CbtesAsoc`).
+
+### Sales, Collections & Public Share Links
+- **Quotes & Recurring Subscriptions (`Presupuestos` & `Abonos`):** non-fiscal PDF quotes convertible in 1 click to draft invoices, plus monthly/bimonthly/quarterly recurring templates with batch period draft generation.
+- **Collections & Accounts Receivable (`Cobranzas`):** partial/full payment recording, **Recibo X PDF** generation, running-balance client ledger, and direct **WhatsApp** sharing (PDFs, receipts, and balance reminders with Alias/CBU).
+- **Public Read-Only Links:** `/p/:token` for quotes with online client approve/reject, and `/c/:token` for sharing authorized invoices without requiring login.
+
+### Inventory, Accounting & Audit Trail
+- **Live Inventory & Pricing:** physical items and services, append-only stock movement ledger with automatic deduction on authorized sales, automatic restocking on Credit Notes, low-stock alerts, and bulk percentage price updates with preview.
+- **Accounting Controls:** rolling 12-month **Monotributo** recategorization monitor (categories A–K) and **Libro IVA Ventas** exportable to Excel (`.xlsx`) and ARCA **Libro IVA Digital** `.txt`.
+- **Audit Trail & 4-Role RBAC:** immutable event ledger with `before → after` field diffs and CSV export; **JWT** authentication across 4 roles (`ADMIN`, `ENCARGADO`, `FACTURADOR`, `CONTADOR`), self-service password change, and admin temporary reset with zero SMTP dependency.
+
+---
+
+## Architecture & Stack
+
+| Layer | Technologies |
+| :--- | :--- |
+| **Backend** | Java 21, Spring Boot 3.2, Spring Security (JWT), Spring Data JPA, Flyway (`V1`–`V8`), iText 9 (PDF), Apache POI (Excel), BouncyCastle + JAX-WS (ARCA) |
+| **Frontend** | React 19, TypeScript 5, Tailwind CSS v4, Vite 6, Motion 12, route-level `React.lazy` code-splitting, `Ctrl K` / `⌘K` Command Palette |
+| **Database** | PostgreSQL 14+ with `NUMERIC(14,2)` / `BigDecimal` monetary precision |
+| **Deployment** | Multi-stage single container ([`Dockerfile`](./Dockerfile)) + [`docker-compose.yml`](./docker-compose.yml) + Railway-ready config ([`railway.json`](./railway.json)) |
 
 ---
 
@@ -44,21 +61,35 @@
 
 ## Quick Start
 
-### Prerequisites
-- **Java 21** (`JAVA_HOME` pointing to JDK 21 — required by Gradle 8.7)
+### Option 1 — Docker Compose (fastest)
+
+Starts PostgreSQL 16 + the single-container app (Spring Boot + embedded React SPA) with migrations and realistic seed data automatically applied:
+
+```bash
+docker compose up --build
+```
+
+App available at **`http://localhost:8080`**.
+
+---
+
+### Option 2 — Local Development
+
+#### Prerequisites
+- **Java 21** (`JAVA_HOME` pointing to JDK 21)
 - **Node.js 20+** with `npm`
-- **PostgreSQL 14+** (tested on PostgreSQL 18)
+- **PostgreSQL 14+**
 - *(Optional)* ARCA Homologación X.509 certificate & private key only if enabling the `arca-real` profile.
 
-### 1. Database
+#### 1. Database
 ```sql
 CREATE DATABASE factura_arca;
 ```
-Defaults to `jdbc:postgresql://localhost:5432/factura_arca` (`postgres` / `postgres`, configurable via `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`). **Flyway** runs migrations `V1`–`V8` and seeds realistic demo data on startup.
+Defaults to `jdbc:postgresql://localhost:5432/factura_arca` (`postgres` / `postgres`, configurable via `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`). **Flyway** applies `V1`–`V8` and seeds demo data on startup.
 
-### 2. Backend (Spring Boot)
+#### 2. Backend (Spring Boot)
 ```powershell
-# PowerShell (Windows) — point JAVA_HOME to your local JDK 21 installation
+# PowerShell (Windows)
 $env:JAVA_HOME="<path-to-jdk-21>"
 cd backend
 .\gradlew.bat bootRun
@@ -70,20 +101,22 @@ cd backend
 ```
 - REST API: `http://localhost:8080/api`
 - Swagger UI: `http://localhost:8080/swagger-ui.html`
-- Health: `http://localhost:8080/actuator/health`
-- Demo quick-fill panel on `/login`: opt-in via `APP_DEMO_MODE=true` (strictly disabled outside `SIMULACION`).
+- Healthcheck: `http://localhost:8080/actuator/health`
+- Demo panel on `/login`: opt-in via `APP_DEMO_MODE=true` (disabled outside `SIMULACION`).
 
-> To connect to **live ARCA Homologación**, place `backend/afip_private.key` and `backend/afip_certificado.crt` (gitignored), set `ARCA_CUIT`, and start with `--args='--spring.profiles.active=arca-real'`.
+> To connect to **live ARCA Homologación**, place `backend/afip_private.key` and `backend/afip_certificado.crt` (gitignored), set `ARCA_CUIT`, and run with `--args='--spring.profiles.active=arca-real'`.
 
-### 3. Frontend (React + Vite)
+#### 3. Frontend (React + Vite)
 ```bash
 cd frontend
 npm install
 npm run dev
 ```
-Web app available at `http://localhost:5173`.
+Web app available at **`http://localhost:5173`**.
 
-### Seed Accounts (`V2` + `V4`)
+---
+
+### Seed Accounts
 
 | Username | Password | Role | Access Scope |
 | :--- | :--- | :--- | :--- |
@@ -94,13 +127,12 @@ Web app available at `http://localhost:5173`.
 
 ---
 
-## Documentation Index
+## Deployment & Documentation
 
-- **[`DESIGN.md`](./DESIGN.md)** — *Estudio Verde* design system, typography, brand emblem & interaction patterns.
+- **[`docs/deploy-railway.md`](./docs/deploy-railway.md)** — Step-by-step Railway Free Plan deployment guide (single container + PostgreSQL) and RAM / cold-start tuning.
 - **[`PRODUCT.md`](./PRODUCT.md)** — Product purpose, personas, capabilities, and scope constraints.
-- **[`docs/v2-tracker.md`](./docs/v2-tracker.md)** — Phase 1–4 tracker, Flyway `V1`–`V8` log, and complete REST API contract.
-- **[`docs/v2-frontend-handoff.md`](./docs/v2-frontend-handoff.md)** — Complete architecture & context handoff for upcoming Phase 4 (Docker, CI & deployment).
-- **[`docs/brand/BRAND-GUIDELINES.md`](./docs/brand/BRAND-GUIDELINES.md)** — Brand mark specifications and color rules.
+- **[`DESIGN.md`](./DESIGN.md)** — *Estudio Verde* design system, typography, and UI/UX patterns.
+- **[`docs/brand/BRAND-GUIDELINES.md`](./docs/brand/BRAND-GUIDELINES.md)** — Brand mark specifications and visual identity rules.
 
 ---
 
