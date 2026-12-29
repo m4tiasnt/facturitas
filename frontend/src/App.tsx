@@ -1,4 +1,4 @@
-import React, { Suspense, lazy } from 'react';
+import React, { Suspense, lazy, useState } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { MotionConfig } from 'motion/react';
 import { AuthProvider, useAuth } from './context/AuthContext';
@@ -37,13 +37,18 @@ function RouteFallback() {
   );
 }
 
-function FullscreenFallback({ waking = false }: { waking?: boolean }) {
-  return <ServerWakeupScreen waking={waking} />;
+function FullscreenFallback({ waking = false, onDismiss }: { waking?: boolean; onDismiss?: () => void }) {
+  return <ServerWakeupScreen waking={waking} onDismiss={onDismiss} />;
 }
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { user, isLoading, isWakingServer } = useAuth();
-  if (isLoading) return <FullscreenFallback waking={isWakingServer} />;
+  const [dismissed, setDismissed] = useState(false);
+
+  if (isLoading) {
+    if (dismissed) return <Navigate to="/login" replace />;
+    return <FullscreenFallback waking={isWakingServer} onDismiss={() => setDismissed(true)} />;
+  }
   if (!user) return <Navigate to="/login" replace />;
   return <>{children}</>;
 }
