@@ -1,197 +1,238 @@
 import { useEffect, useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
-import { X } from 'lucide-react';
+import { motion } from 'motion/react';
+import { BarChart3, Check, ClipboardCheck, FileText, Wallet } from 'lucide-react';
 import { BrandLogo } from './BrandLogo';
 
-interface ShowcaseSlide {
+interface WakeupStage {
   id: string;
-  title: string;
-  subtitle: string;
-  image: string;
-  alt: string;
+  label: string;
+  startSec: number;
+  doneSec: number | null;
 }
 
-const SHOWCASE_SLIDES: readonly ShowcaseSlide[] = [
+const WAKEUP_STAGES: readonly WakeupStage[] = [
+  { id: 'wake', label: 'Despertando servidor', startSec: 0, doneSec: 4 },
+  { id: 'services', label: 'Iniciando servicios y base de datos', startSec: 4, doneSec: 14 },
+  { id: 'access', label: 'Preparando acceso', startSec: 14, doneSec: null },
+];
+
+interface CorePillar {
+  id: string;
+  title: string;
+  description: string;
+  icon: typeof FileText;
+}
+
+const CORE_PILLARS: readonly CorePillar[] = [
   {
-    id: 'dashboard',
-    title: 'Todo tu negocio en un vistazo',
-    subtitle: 'Facturación mensual, cobranzas, pendientes y control de Monotributo.',
-    image: '/preview/dashboard.png',
-    alt: 'Pantalla de inicio de Facturitas con resumen de facturación y alertas',
-  },
-  {
-    id: 'comprobantes',
-    title: 'Facturación electrónica sin vueltas',
-    subtitle: 'Comprobantes, notas de crédito, abonos mensuales y autorización ARCA.',
-    image: '/preview/comprobantes.png',
-    alt: 'Listado de comprobantes en Facturitas',
+    id: 'facturacion',
+    title: 'Facturación ARCA',
+    description: 'Facturas A, B y C, notas de crédito y abonos mensuales.',
+    icon: FileText,
   },
   {
     id: 'presupuestos',
-    title: 'Presupuestos listos para aprobar',
-    subtitle: 'Tus clientes ven la cotización desde un enlace sin clave, la aprueban y descargan el PDF.',
-    image: '/preview/presupuestos.png',
-    alt: 'Vista pública de un presupuesto en Facturitas para el cliente',
+    title: 'Presupuestos',
+    description: 'Cotizaciones claras que tus clientes aprueban desde un enlace.',
+    icon: ClipboardCheck,
   },
   {
     id: 'cobranzas',
-    title: 'Cobranzas y saldos al día',
-    subtitle: 'Registrá cobros totales o parciales y seguí la cuenta corriente por cliente.',
-    image: '/preview/cobranzas.png',
-    alt: 'Pantalla de cobranzas en Facturitas',
+    title: 'Cobranzas',
+    description: 'Pagos parciales o totales, recibos y cuenta corriente al día.',
+    icon: Wallet,
+  },
+  {
+    id: 'control',
+    title: 'Control fiscal',
+    description: 'Seguimiento de Monotributo y Libro IVA listo para exportar.',
+    icon: BarChart3,
   },
 ];
 
-const SHOW_DELAY_MS = 450;
+function formatElapsed(totalSeconds: number): string {
+  const mins = Math.floor(totalSeconds / 60);
+  const secs = totalSeconds % 60;
+  return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+}
 
 export function ServerWakeupScreen({
-  waking = false,
   onDismiss,
 }: {
-  waking?: boolean;
   onDismiss?: () => void;
 }) {
-  const [activeIndex, setActiveIndex] = useState(0);
-  const [showShowcase, setShowShowcase] = useState(waking);
+  const [elapsedSec, setElapsedSec] = useState(0);
 
   useEffect(() => {
-    if (waking) {
-      setShowShowcase(true);
-      return;
-    }
-    const t = window.setTimeout(() => setShowShowcase(true), SHOW_DELAY_MS);
-    return () => window.clearTimeout(t);
-  }, [waking]);
-
-  useEffect(() => {
-    if (!showShowcase) return;
-    SHOWCASE_SLIDES.forEach((slide) => {
-      const img = new Image();
-      img.src = slide.image;
-    });
-  }, [showShowcase]);
-
-  useEffect(() => {
-    if (!showShowcase) return;
+    const start = Date.now();
     const timer = window.setInterval(() => {
-      setActiveIndex((prev) => (prev + 1) % SHOWCASE_SLIDES.length);
-    }, 3800);
+      setElapsedSec(Math.floor((Date.now() - start) / 1000));
+    }, 1000);
     return () => window.clearInterval(timer);
-  }, [showShowcase]);
-
-  const currentSlide = SHOWCASE_SLIDES[activeIndex];
-
-  // On fast reloads (< 450ms) stay calm and avoid flashing the full showcase
-  if (!showShowcase) {
-    return <div className="h-dvh bg-[#F5F6F3]" aria-busy="true" />;
-  }
+  }, []);
 
   return (
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
-      className="flex h-dvh flex-col overflow-hidden bg-[#F5F6F3] px-5 py-4 sm:px-8 sm:py-5"
+      transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+      className="relative flex min-h-dvh flex-col overflow-hidden bg-[#132520] text-[#F2F5F3]"
+      style={{
+        backgroundImage:
+          'radial-gradient(circle at 86% 12%, rgba(95,209,168,0.14) 0%, rgba(95,209,168,0) 44%), radial-gradient(circle at 12% 92%, rgba(15,107,84,0.22) 0%, rgba(15,107,84,0) 46%)',
+      }}
     >
-      {/* Top bar — fixed height, never pushes content off-screen */}
-      <header className="mx-auto flex w-full max-w-[1120px] shrink-0 items-center justify-between gap-3">
-        <BrandLogo variant="dark" size="sm" />
-
-        <div className="flex items-center gap-3">
-          <div
-            role="status"
-            aria-live="polite"
-            className="flex items-center gap-2 text-[13px] text-[#41514B]"
-          >
-            <span className="h-3.5 w-3.5 shrink-0 animate-spin rounded-full border-2 border-[#0F6B54]/20 border-t-[#0F6B54]" />
-            <span className="hidden sm:inline">
-              <strong className="font-semibold text-[#111A17]">Por favor esperá un momento.</strong>{' '}
-              <span className="text-[#65766F]">
-                {waking ? 'Iniciando el servidor…' : 'Preparando tu espacio…'}
-              </span>
-            </span>
-            <span className="sm:hidden">
-              <strong className="font-semibold text-[#111A17]">
-                {waking ? 'Iniciando servidor…' : 'Cargando…'}
-              </strong>
-            </span>
-          </div>
-
-          {onDismiss && (
-            <button
-              type="button"
-              onClick={onDismiss}
-              aria-label="Cerrar vista previa e ir al inicio de sesión"
-              title="Ir al inicio de sesión"
-              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#E2E6DF] bg-white text-[#41514B] transition hover:border-[#C5CCC0] hover:bg-[#F9FAF8] hover:text-[#111A17] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F6B54]/35"
-            >
-              <X className="h-4 w-4" aria-hidden="true" />
-            </button>
-          )}
-        </div>
-      </header>
-
-      {/* Flex-1 image viewport — scales to fit EVERY screen height without ever clipping dots */}
-      <div className="mx-auto flex min-h-0 w-full max-w-[1120px] flex-1 items-center justify-center py-3 sm:py-4">
-        <AnimatePresence mode="wait">
-          <motion.img
-            key={currentSlide.id}
-            src={currentSlide.image}
-            alt={currentSlide.alt}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
-            className="block max-h-full max-w-full rounded-xl border border-[#E2E6DF] bg-white object-contain shadow-[0_14px_40px_rgba(17,26,23,0.08)]"
-          />
-        </AnimatePresence>
+      {/* Top indeterminate activity bar */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 z-20 h-[2.5px] overflow-hidden bg-white/[0.06] motion-reduce:hidden"
+      >
+        <div className="wakeup-progress-bar h-full w-1/3 bg-[#5FD1A8]" />
       </div>
 
-      {/* Footer caption + dots — always visible inside the viewport */}
-      <footer className="mx-auto flex w-full max-w-[680px] shrink-0 flex-col items-center pb-1 text-center">
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={currentSlide.id}
-            initial={{ opacity: 0, y: 3 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -3 }}
-            transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-          >
-            <h2 className="text-[16px] font-semibold tracking-[-0.015em] text-[#111A17] sm:text-[17px]">
-              {currentSlide.title}
-            </h2>
-            <p className="mt-0.5 text-[13px] leading-snug text-[#65766F]">
-              {currentSlide.subtitle}
-            </p>
-          </motion.div>
-        </AnimatePresence>
+      {/* Subtle brand medialuna watermark (top-right) */}
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 256 256"
+        className="pointer-events-none absolute -right-24 -top-20 h-[360px] w-[360px] text-[#5FD1A8] opacity-[0.055] sm:h-[460px] sm:w-[460px]"
+        fill="currentColor"
+      >
+        <path d="M 39.05 109.43 A 106.5 106.5 0 0 0 23.24 187.17 A 14.8 14.8 0 0 0 51.95 188.82 A 79.5 79.5 0 0 1 67.81 160.07 Q 73.69 153.94 69.44 146.58 L 48.26 109.88 Q 44.01 102.52 39.05 109.43 Z" />
+        <path d="M 60.38 78.09 A 112.5 112.5 0 0 1 195.62 78.09 Q 202.22 83.45 197.97 90.81 L 172 135.79 Q 167.75 143.15 160.18 139.3 A 79.5 79.5 0 0 0 95.82 139.3 Q 88.25 143.15 84 135.79 L 58.03 90.81 Q 53.78 83.45 60.38 78.09 Z" />
+        <path d="M 216.95 109.43 A 106.5 106.5 0 0 1 232.76 187.17 A 14.8 14.8 0 0 1 204.05 188.82 A 79.5 79.5 0 0 0 188.19 160.07 Q 182.31 153.94 186.56 146.58 L 207.74 109.88 Q 211.99 102.52 216.95 109.43 Z" />
+      </svg>
 
-        <div
-          className="mt-3 flex items-center justify-center gap-2"
-          role="tablist"
-          aria-label="Vistas previas del sistema"
-        >
-          {SHOWCASE_SLIDES.map((slide, idx) => {
-            const isActive = idx === activeIndex;
-            return (
-              <button
-                key={slide.id}
-                type="button"
-                role="tab"
-                aria-selected={isActive}
-                aria-label={slide.title}
-                onClick={() => setActiveIndex(idx)}
-                className={`h-2 rounded-full transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F6B54]/40 ${
-                  isActive
-                    ? 'w-6 bg-[#0F6B54]'
-                    : 'w-2 bg-[#CBD3C7] hover:bg-[#93ABA2]'
-                }`}
+      <div className="relative z-10 mx-auto flex w-full max-w-[1040px] flex-1 flex-col justify-between px-6 py-6 sm:px-10 sm:py-8">
+        {/* Header */}
+        <header className="flex flex-wrap items-center justify-between gap-3">
+          <BrandLogo variant="light" size="sm" />
+
+          <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
+            <div
+              role="status"
+              aria-live="polite"
+              className="inline-flex items-center gap-2.5 rounded-full border border-[#5FD1A8]/25 bg-white/[0.06] px-3.5 py-1.5 text-[12.5px] font-medium text-[#DFECE6]"
+            >
+              <span
+                aria-hidden="true"
+                className="h-2 w-2 shrink-0 rounded-full bg-[#5FD1A8] animate-pulse motion-reduce:animate-none"
               />
-            );
-          })}
-        </div>
-      </footer>
+              <span>Iniciando servidor</span>
+              <span className="h-3 w-px bg-white/15" aria-hidden="true" />
+              <span className="mono-code text-[12px] text-[#5FD1A8]">
+                {formatElapsed(elapsedSec)}
+              </span>
+            </div>
+
+            {onDismiss && (
+              <button
+                type="button"
+                onClick={onDismiss}
+                className="inline-flex h-8 shrink-0 items-center rounded-full border border-white/15 bg-white/[0.04] px-3.5 text-[12.5px] font-medium text-[#DFECE6] transition hover:bg-white/[0.1] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5FD1A8]/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#132520]"
+              >
+                Ir al inicio de sesión
+              </button>
+            )}
+          </div>
+        </header>
+
+        {/* Main message + real-time stage strip */}
+        <main className="my-auto py-12 sm:py-16">
+          <div className="max-w-[700px]">
+            <p className="text-[13px] font-medium text-[#5FD1A8]">
+              Entorno de prueba
+            </p>
+            <h1 className="mt-3 text-balance text-[28px] font-bold leading-[1.08] tracking-[-0.03em] text-white sm:text-[36px]">
+              Tu facturación y tus cobros, ordenados en un solo lugar.
+            </h1>
+            <p className="mt-4 max-w-[560px] text-[14px] leading-relaxed text-[#A6BDB4] sm:text-[15px]">
+              Este entorno de demostración se pausa tras unos minutos sin uso y tarda unos segundos en reactivarse. Apenas esté listo ingresás automáticamente.
+            </p>
+          </div>
+
+          {/* Honest 3-stage progress strip */}
+          <ol
+            aria-label="Estado de inicio del servidor"
+            className="mt-8 flex flex-col gap-3 sm:mt-10 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-6 sm:gap-y-3"
+          >
+            {WAKEUP_STAGES.map((stage, idx) => {
+              const isDone = stage.doneSec !== null && elapsedSec >= stage.doneSec;
+              const isActive =
+                elapsedSec >= stage.startSec &&
+                (stage.doneSec === null || elapsedSec < stage.doneSec);
+
+              return (
+                <li key={stage.id} className="flex items-center gap-2.5">
+                  {isDone ? (
+                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#5FD1A8]/[0.16] text-[#5FD1A8]">
+                      <Check className="h-3 w-3" strokeWidth={2.5} aria-hidden="true" />
+                    </span>
+                  ) : isActive ? (
+                    <span className="flex h-5 w-5 shrink-0 items-center justify-center">
+                      <span
+                        aria-hidden="true"
+                        className="h-4 w-4 rounded-full border-2 border-[#5FD1A8]/25 border-t-[#5FD1A8] animate-spin motion-reduce:animate-none"
+                      />
+                    </span>
+                  ) : (
+                    <span
+                      aria-hidden="true"
+                      className="flex h-5 w-5 shrink-0 items-center justify-center"
+                    >
+                      <span className="h-2 w-2 rounded-full bg-white/20" />
+                    </span>
+                  )}
+                  <span
+                    className={`text-[13px] transition-colors ${
+                      isDone
+                        ? 'text-[#A6BDB4]'
+                        : isActive
+                          ? 'font-medium text-white'
+                          : 'text-[#7F998F]'
+                    }`}
+                  >
+                    {stage.label}
+                  </span>
+                  {idx < WAKEUP_STAGES.length - 1 && (
+                    <span
+                      aria-hidden="true"
+                      className="ml-3 hidden h-px w-6 bg-white/15 sm:inline-block"
+                    />
+                  )}
+                </li>
+              );
+            })}
+          </ol>
+        </main>
+
+        {/* Core pillars showcase */}
+        <section
+          aria-label="Funcionalidades principales de Facturitas"
+          className="border-t border-white/10 pt-7 pb-1 sm:pt-8"
+        >
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {CORE_PILLARS.map((pillar) => {
+              const Icon = pillar.icon;
+              return (
+                <div key={pillar.id} className="flex flex-col gap-2.5">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-[9px] border border-[#5FD1A8]/[0.22] bg-[#5FD1A8]/[0.11] text-[#5FD1A8]">
+                    <Icon className="h-4 w-4" strokeWidth={1.8} aria-hidden="true" />
+                  </div>
+                  <div>
+                    <h2 className="text-[14px] font-semibold tracking-[-0.01em] text-white">
+                      {pillar.title}
+                    </h2>
+                    <p className="mt-1 text-[13px] leading-snug text-[#A6BDB4]">
+                      {pillar.description}
+                    </p>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      </div>
     </motion.div>
   );
 }

@@ -173,6 +173,19 @@ a:focus-visible,
   background-color: #FFFFFF;
 }
 
+@keyframes wakeup-indeterminate {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(350%);
+  }
+}
+
+.wakeup-progress-bar {
+  animation: wakeup-indeterminate 1.85s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
 /* Reduce motion respect */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

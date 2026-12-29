@@ -5,6 +5,7 @@ import { AuthProvider, useAuth } from './context/AuthContext';
 import { ToastProvider } from './context/ToastContext';
 import { UnsavedChangesProvider } from './context/UnsavedChangesContext';
 import { AppShell } from './components/layout/AppShell';
+import { PageSpinner } from './components/ui/PageSpinner';
 import { ServerWakeupScreen } from './components/ui/ServerWakeupScreen';
 
 const LoginPage = lazy(() => import('./pages/LoginPage').then((m) => ({ default: m.LoginPage })));
@@ -37,17 +38,14 @@ function RouteFallback() {
   );
 }
 
-function FullscreenFallback({ waking = false, onDismiss }: { waking?: boolean; onDismiss?: () => void }) {
-  return <ServerWakeupScreen waking={waking} onDismiss={onDismiss} />;
-}
-
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { user, isLoading, isWakingServer } = useAuth();
   const [dismissed, setDismissed] = useState(false);
 
   if (isLoading) {
+    if (!isWakingServer) return <PageSpinner />;
     if (dismissed) return <Navigate to="/login" replace />;
-    return <FullscreenFallback waking={isWakingServer} onDismiss={() => setDismissed(true)} />;
+    return <ServerWakeupScreen onDismiss={() => setDismissed(true)} />;
   }
   if (!user) return <Navigate to="/login" replace />;
   return <>{children}</>;
@@ -86,7 +84,7 @@ export function App() {
                 <Route
                   path="/login"
                   element={
-                    <Suspense fallback={<FullscreenFallback />}>
+                    <Suspense fallback={<PageSpinner />}>
                       <LoginPage />
                     </Suspense>
                   }
@@ -94,7 +92,7 @@ export function App() {
                 <Route
                   path="/p/:token"
                   element={
-                    <Suspense fallback={<FullscreenFallback />}>
+                    <Suspense fallback={<PageSpinner />}>
                       <DocumentoPublicoPage kind="presupuesto" />
                     </Suspense>
                   }
@@ -102,7 +100,7 @@ export function App() {
                 <Route
                   path="/c/:token"
                   element={
-                    <Suspense fallback={<FullscreenFallback />}>
+                    <Suspense fallback={<PageSpinner />}>
                       <DocumentoPublicoPage kind="comprobante" />
                     </Suspense>
                   }
