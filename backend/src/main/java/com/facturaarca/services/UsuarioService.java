@@ -39,6 +39,9 @@ public class UsuarioService {
     @Autowired(required = false)
     private AuditoriaService auditoriaService;
 
+    @Autowired(required = false)
+    private ConfiguracionService configuracionService;
+
     @Autowired
     public UsuarioService(
             UsuarioRepository usuarioRepository,
@@ -114,6 +117,17 @@ public class UsuarioService {
     public UsuarioDTO actualizar(Long id, UsuarioUpdateRequestDTO dto, Long actorUsuarioId) {
         Usuario usuario = buscarUsuarioPorId(id);
 
+        if (esCuentaDemoProtegida(usuario)) {
+            if (!Boolean.TRUE.equals(dto.getActivo())) {
+                throw new ResponseStatusException(HttpStatus.FORBIDDEN,
+                        "En el entorno de demostración no se puede desactivar una cuenta de prueba");
+            }
+            if (!Objects.equals(usuario.getRol(), dto.getRol())) {
+                throw new ResponseStatusException(HttpStatus.FORBIDDEN,
+                        "En el entorno de demostración no se puede cambiar el rol de una cuenta de prueba");
+            }
+        }
+
         if (actorUsuarioId != null && actorUsuarioId.equals(id)) {
             if (!Boolean.TRUE.equals(dto.getActivo())) {
                 throw new ResponseStatusException(HttpStatus.CONFLICT, "No podés desactivar tu propio usuario");
@@ -167,6 +181,10 @@ public class UsuarioService {
     @Transactional
     public void resetearClave(Long id, UsuarioResetClaveRequestDTO dto) {
         Usuario usuario = buscarUsuarioPorId(id);
+        if (esCuentaDemoProtegida(usuario)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN,
+                    "En el entorno de demostración no se puede cambiar la contraseña de las cuentas de prueba");
+        }
         usuario.setClave(passwordEncoder.encode(dto.getClave()));
         usuarioRepository.save(usuario);
         if (auditoriaService != null) {
@@ -180,6 +198,10 @@ public class UsuarioService {
     @Transactional
     public void cambiarClavePropia(Long usuarioId, String claveActual, String claveNueva) {
         Usuario usuario = buscarUsuarioPorId(usuarioId);
+        if (esCuentaDemoProtegida(usuario)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN,
+                    "En el entorno de demostración no se puede cambiar la contraseña de las cuentas de prueba");
+        }
         if (!passwordEncoder.matches(claveActual, usuario.getClave())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La contraseña actual no es correcta");
         }
@@ -209,6 +231,12 @@ public class UsuarioService {
         return listaPrecioRepository.findByIdAndFechaBajaIsNull(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST,
                         "La lista de precios por defecto no existe o está inactiva"));
+    }
+
+    private boolean esCuentaDemoProtegida(Usuario usuario) {
+        return configuracionService != null
+                && usuario != null
+                && configuracionService.esUsuarioDemoProtegido(usuario.getUsuario());
     }
 
     private Usuario buscarUsuarioPorId(Long id) {

@@ -22,6 +22,7 @@ import { useToast } from '../context/ToastContext';
 import { Select } from '../components/ui/Select';
 import { Modal } from '../components/ui/Modal';
 import { EmptyState, Pagination } from '../components/ui/Pagination';
+import { isDemoEnvironment, isDemoProtectedUser } from '../features/demo/demoAccounts';
 
 type RolFilter = 'TODOS' | RolUsuario;
 
@@ -64,8 +65,9 @@ function generateTempPassword(): string {
 }
 
 export function UsuariosPage() {
-  const { user: currentUser } = useAuth();
+  const { user: currentUser, configSistema } = useAuth();
   const toast = useToast();
+  const isDemo = isDemoEnvironment(configSistema);
   const [rolFilter, setRolFilter] = useState<RolFilter>('TODOS');
   const [search, setSearch] = useState('');
   const [debounced, setDebounced] = useState('');
@@ -81,6 +83,7 @@ export function UsuariosPage() {
   // Create / Edit modal
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<Usuario | null>(null);
+  const editingProtectedDemo = Boolean(editing && isDemo && isDemoProtectedUser(editing.usuario));
   const [usuario, setUsuario] = useState('');
   const [clave, setClave] = useState('');
   const [nombre, setNombre] = useState('');
@@ -349,6 +352,7 @@ export function UsuariosPage() {
                   const initials =
                     `${u.nombre?.[0] ?? ''}${u.apellido?.[0] ?? ''}`.toUpperCase() ||
                     u.usuario.slice(0, 2).toUpperCase();
+                  const isProtectedDemo = isDemo && isDemoProtectedUser(u.usuario);
 
                   return (
                     <tr key={u.id} className={u.activo ? 'hover:bg-[#F9FAF8]' : 'bg-[#F9FAF8]/60 opacity-65'}>
@@ -401,12 +405,23 @@ export function UsuariosPage() {
                         <div className="inline-flex items-center gap-1.5">
                           <button
                             type="button"
+                            disabled={isProtectedDemo}
+                            title={
+                              isProtectedDemo
+                                ? 'Las contraseñas de las cuentas de prueba están protegidas en modo demostración'
+                                : 'Restablecer contraseña'
+                            }
                             onClick={() => {
+                              if (isProtectedDemo) return;
                               setResetTarget(u);
                               setNewPass('');
                               setCopiedPass(false);
                             }}
-                            className="inline-flex h-8 items-center gap-1 rounded-lg border border-[#E2E6DF] bg-white px-2.5 text-[12px] font-medium text-[#41514B] transition hover:border-[#C5CCC0] hover:bg-[#F9FAF8]"
+                            className={`inline-flex h-8 items-center gap-1 rounded-lg border border-[#E2E6DF] bg-white px-2.5 text-[12px] font-medium transition ${
+                              isProtectedDemo
+                                ? 'cursor-not-allowed text-[#65766F]/60 opacity-50'
+                                : 'text-[#41514B] hover:border-[#C5CCC0] hover:bg-[#F9FAF8]'
+                            }`}
                           >
                             <KeyRound className="h-3.5 w-3.5 text-[#65766F]" />
                             Clave
@@ -526,7 +541,7 @@ export function UsuariosPage() {
               <label className="mb-1.5 block text-[12.5px] font-semibold text-[#111A17]">Rol</label>
               <Select
                 value={rol}
-                disabled={editing?.id === currentUser?.id}
+                disabled={editing?.id === currentUser?.id || editingProtectedDemo}
                 onChange={(v) => setRol(v as RolUsuario)}
                 options={[
                   { value: 'FACTURADOR', label: 'Facturador', sublabel: 'Emite comprobantes, cobranzas y alta de clientes' },
@@ -577,23 +592,29 @@ export function UsuariosPage() {
             <div>
               <label
                 className={`inline-flex items-center gap-2 text-[13px] font-medium ${
-                  editing.id === currentUser?.id ? 'cursor-not-allowed text-[#65766F]' : 'cursor-pointer text-[#111A17]'
+                  editing.id === currentUser?.id || editingProtectedDemo
+                    ? 'cursor-not-allowed text-[#65766F]'
+                    : 'cursor-pointer text-[#111A17]'
                 }`}
               >
                 <input
                   type="checkbox"
                   checked={activo}
-                  disabled={editing.id === currentUser?.id}
+                  disabled={editing.id === currentUser?.id || editingProtectedDemo}
                   onChange={(e) => setActivo(e.target.checked)}
                   className="h-4 w-4 rounded accent-[#0F6B54]"
                 />
                 Usuario activo
               </label>
-              {editing.id === currentUser?.id && (
+              {editing.id === currentUser?.id ? (
                 <p className="mt-1 text-[11.5px] text-[#65766F]">
                   No podés cambiar tu propio rol ni desactivar tu cuenta activa.
                 </p>
-              )}
+              ) : editingProtectedDemo ? (
+                <p className="mt-1 text-[11.5px] text-[#65766F]">
+                  En modo demostración no se puede cambiar el rol ni desactivar las cuentas de prueba.
+                </p>
+              ) : null}
             </div>
           )}
         </form>

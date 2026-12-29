@@ -18,6 +18,7 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
@@ -169,5 +170,40 @@ class UsuarioServiceTest {
 
         usuarioService.resetearClave(3L, new UsuarioResetClaveRequestDTO("nuevaClave99"));
         assertThat(otro.getClave()).isEqualTo("$2a$10$nueva");
+    }
+
+    @Test
+    void modoDemoProtegeCuentasSemillaContraCambioDeRolDesactivacionYClave() {
+        ConfiguracionService configService = org.mockito.Mockito.mock(ConfiguracionService.class);
+        when(configService.esUsuarioDemoProtegido("facturador")).thenReturn(true);
+        ReflectionTestUtils.setField(usuarioService, "configuracionService", configService);
+
+        Usuario demoUser = Usuario.builder()
+                .usuario("facturador").clave("$2a$10$hash").nombre("María").apellido("García")
+                .email("facturador@facturitas.local").rol(RolUsuario.FACTURADOR).activo(true).build();
+        demoUser.setId(2L);
+        when(usuarioRepository.findById(2L)).thenReturn(Optional.of(demoUser));
+
+        UsuarioUpdateRequestDTO desactivar = UsuarioUpdateRequestDTO.builder()
+                .nombre("María").apellido("García").email("facturador@facturitas.local")
+                .rol(RolUsuario.FACTURADOR).activo(false).build();
+        assertThatThrownBy(() -> usuarioService.actualizar(2L, desactivar, 1L))
+                .isInstanceOf(ResponseStatusException.class)
+                .satisfies(ex -> assertThat(((ResponseStatusException) ex).getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN));
+
+        UsuarioUpdateRequestDTO cambiarRol = UsuarioUpdateRequestDTO.builder()
+                .nombre("María").apellido("García").email("facturador@facturitas.local")
+                .rol(RolUsuario.CONTADOR).activo(true).build();
+        assertThatThrownBy(() -> usuarioService.actualizar(2L, cambiarRol, 1L))
+                .isInstanceOf(ResponseStatusException.class)
+                .satisfies(ex -> assertThat(((ResponseStatusException) ex).getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN));
+
+        assertThatThrownBy(() -> usuarioService.resetearClave(2L, new UsuarioResetClaveRequestDTO("otraClave123")))
+                .isInstanceOf(ResponseStatusException.class)
+                .satisfies(ex -> assertThat(((ResponseStatusException) ex).getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN));
+
+        assertThatThrownBy(() -> usuarioService.cambiarClavePropia(2L, "facturador123", "otraClave123"))
+                .isInstanceOf(ResponseStatusException.class)
+                .satisfies(ex -> assertThat(((ResponseStatusException) ex).getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN));
     }
 }

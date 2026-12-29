@@ -45,3 +45,10 @@ export function isDemoEnvironment(configSistema: ConfigSistema | null): boolean 
   const envFlag = String(import.meta.env.VITE_DEMO_MODE ?? '').toLowerCase() === 'true';
   return Boolean(configSistema?.modoDemo) || envFlag;
 }
+
+const DEMO_USERNAMES = new Set(DEMO_ACCOUNTS.map((a) => a.usuario.toLowerCase()));
+
+export function isDemoProtectedUser(username: string | null | undefined): boolean {
+  if (!username) return false;
+  return DEMO_USERNAMES.has(username.trim().toLowerCase());
+}

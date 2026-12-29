@@ -15,4 +15,6 @@ public interface PuntoVentaRepository extends JpaRepository<PuntoVenta, Long> {
     boolean existsByNumero(int numero);
 
     boolean existsByNumeroAndIdNot(int numero, Long id);
+
+    long countByFechaBajaIsNull();
 }

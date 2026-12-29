@@ -13,6 +13,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
+import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
@@ -107,5 +108,27 @@ class ConfiguracionServiceTest {
         assertThatThrownBy(() -> service.actualizar(req))
                 .isInstanceOf(ResponseStatusException.class)
                 .satisfies(ex -> assertThat(((ResponseStatusException) ex).getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST));
+    }
+
+    @Test
+    void actualizarBloqueaCambiosCuandoModoDemoEstaActivo() {
+        ReflectionTestUtils.setField(service, "demoModeEnabled", true);
+        when(arcaGateway.getModoOperacion()).thenReturn("SIMULACION");
+
+        ConfiguracionEmisorRequestDTO req = ConfiguracionEmisorRequestDTO.builder()
+                .nombreFantasia("Hackeado")
+                .razonSocial("Hackeado S.A.")
+                .cuit("20-30456781-4")
+                .condicionIva("MONOTRIBUTO")
+                .categoriaMonotributo("E")
+                .topeAnualMonotributo(new BigDecimal("26977793.00"))
+                .build();
+
+        assertThatThrownBy(() -> service.actualizar(req))
+                .isInstanceOf(ResponseStatusException.class)
+                .satisfies(ex -> assertThat(((ResponseStatusException) ex).getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN));
+        assertThat(service.esUsuarioDemoProtegido("admin")).isTrue();
+        assertThat(service.esUsuarioDemoProtegido("FACTURADOR")).isTrue();
+        assertThat(service.esUsuarioDemoProtegido("clopez")).isFalse();
     }
 }

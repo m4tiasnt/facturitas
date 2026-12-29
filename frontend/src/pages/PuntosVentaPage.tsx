@@ -117,6 +117,8 @@ export function PuntosVentaPage() {
     ? MODALIDAD_OPTIONS
     : [...MODALIDAD_OPTIONS, { value: tipoEmision, label: tipoEmision }];
 
+  const activeCount = rows.filter((r) => r.activo).length;
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 6 }}
@@ -225,9 +227,18 @@ export function PuntosVentaPage() {
                             </button>
                             <button
                               type="button"
-                              title="Desactivar"
-                              onClick={() => setDeleteTarget(p)}
-                              className="rounded-lg p-1.5 text-[#65766F] hover:bg-[#FEF2F2] hover:text-[#B91C1C]"
+                              disabled={activeCount <= 1}
+                              title={
+                                activeCount <= 1
+                                  ? 'Debe quedar al menos un punto de venta activo'
+                                  : 'Desactivar'
+                              }
+                              onClick={() => activeCount > 1 && setDeleteTarget(p)}
+                              className={`rounded-lg p-1.5 ${
+                                activeCount <= 1
+                                  ? 'cursor-not-allowed text-[#65766F]/40'
+                                  : 'text-[#65766F] hover:bg-[#FEF2F2] hover:text-[#B91C1C]'
+                              }`}
                             >
                               <Trash2 className="h-4 w-4" />
                             </button>

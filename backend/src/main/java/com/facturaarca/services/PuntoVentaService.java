@@ -121,6 +121,10 @@ public class PuntoVentaService {
         if (pv.getFechaBaja() != null) {
             return;
         }
+        if (puntoVentaRepository.countByFechaBajaIsNull() <= 1) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Debe quedar al menos un punto de venta activo para emitir comprobantes");
+        }
         Date ahora = new Date();
         Usuario usuario = obtenerUsuarioAuditoria();
         pv.setFechaBaja(ahora);

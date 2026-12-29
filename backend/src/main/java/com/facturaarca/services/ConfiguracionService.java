@@ -21,13 +21,19 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.Date;
 import java.util.LinkedHashMap;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class ConfiguracionService {
+
+    public static final Set<String> DEMO_PROTECTED_USERS = Set.of(
+            "admin", "encargado", "facturador", "contador"
+    );
 
     private final ConfiguracionEmisorRepository configRepository;
     private final PuntoVentaRepository puntoVentaRepository;
@@ -74,8 +80,19 @@ public class ConfiguracionService {
         return demoModeEnabled && "SIMULACION".equalsIgnoreCase(getModoArca());
     }
 
+    public boolean esUsuarioDemoProtegido(String username) {
+        if (!isModoDemo() || username == null) {
+            return false;
+        }
+        return DEMO_PROTECTED_USERS.contains(username.trim().toLowerCase(Locale.ROOT));
+    }
+
     @Transactional
     public ConfiguracionEmisorDTO actualizar(ConfiguracionEmisorRequestDTO req) {
+        if (isModoDemo()) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN,
+                    "En el entorno de demostración la configuración fiscal del emisor es de solo lectura.");
+        }
         ConfiguracionEmisor entity = configRepository.findSingleton().orElseGet(this::crearFallbackEnMemoria);
 
         PuntoVenta pvDefault = null;
@@ -166,9 +183,10 @@ public class ConfiguracionService {
     }
 
     private ConfiguracionEmisor crearFallbackEnMemoria() {
+        String razon = defaultRazonSocial != null ? defaultRazonSocial : "Martín Alejandro Gómez";
         return ConfiguracionEmisor.builder()
                 .nombreFantasia(defaultNombreFantasia != null ? defaultNombreFantasia : "Facturitas")
-                .razonSocial(defaultRazonSocial != null ? defaultRazonSocial : "Martín Alejandro Gómez")
+                .razonSocial(razon)
                 .cuit(formatearCuit(defaultCuit))
                 .condicionIva(normalizarCondicionDefault(defaultCondicionIva))
                 .ingresosBrutos(defaultIngresosBrutos != null ? defaultIngresosBrutos : "Exento")
@@ -176,6 +194,8 @@ public class ConfiguracionService {
                 .domicilioFiscal("Av. San Martín 1140, Mendoza")
                 .categoriaMonotributo("E")
                 .topeAnualMonotributo(new BigDecimal("26977793.00"))
+                .aliasCbu("facturitas.demo.mp")
+                .titularCuenta(razon)
                 .fechaModificacion(new Date())
                 .build();
     }

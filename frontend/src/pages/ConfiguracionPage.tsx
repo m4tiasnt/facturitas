@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { motion } from 'motion/react';
-import { AlertCircle, Info, RefreshCw, Save } from 'lucide-react';
+import { AlertCircle, FlaskConical, Info, RefreshCw, Save } from 'lucide-react';
 import { catalogosApi, configApi, puntosVentaApi } from '../api/client';
 import type { ListaPrecio, PuntoVenta } from '../types';
 import { formatARS, formatPtoVta, validateCuitCuil } from '../utils/format';
@@ -9,6 +9,7 @@ import { useToast } from '../context/ToastContext';
 import { useUnsavedChanges } from '../context/UnsavedChangesContext';
 import { Select } from '../components/ui/Select';
 import { CuitValidationHint } from '../components/ui/CuitValidationHint';
+import { isDemoEnvironment } from '../features/demo/demoAccounts';
 
 /** Escala referencial de topes anuales de Monotributo ARCA (editable ante actualizaciones por IPC) */
 const MONOTRIBUTO_ESCALAS: Record<string, number> = {
@@ -26,9 +27,10 @@ const MONOTRIBUTO_ESCALAS: Record<string, number> = {
 };
 
 export function ConfiguracionPage() {
-  const { refreshEmisor } = useAuth();
+  const { configSistema, refreshEmisor } = useAuth();
   const toast = useToast();
   const { setUnsaved } = useUnsavedChanges();
+  const isDemo = isDemoEnvironment(configSistema);
 
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -102,6 +104,7 @@ export function ConfiguracionPage() {
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isDemo) return;
     const cuitCheck = validateCuitCuil(cuit);
     if (cuitCheck.status === 'invalid' || cuitCheck.status === 'incomplete') {
       toast.warning(cuitCheck.message || 'El CUIT del emisor debe tener 11 dígitos válidos');
@@ -173,12 +176,27 @@ export function ConfiguracionPage() {
         </p>
       </div>
 
+      {isDemo && (
+        <div
+          role="status"
+          className="flex items-start gap-2.5 rounded-xl border border-[#B5DFD2] bg-[#EBF7F3] px-4 py-3 text-[13px] text-[#0B5542]"
+        >
+          <FlaskConical className="mt-0.5 h-4 w-4 shrink-0 text-[#0F6B54]" aria-hidden="true" />
+          <span>
+            <strong className="font-semibold">Solo lectura en entorno de demostración.</strong> Podés revisar los
+            parámetros fiscales del emisor, pero no guardar cambios para mantener consistente la demo compartida.
+          </span>
+        </div>
+      )}
+
       <form
         onSubmit={handleSave}
-        onInput={() => setDirty(true)}
+        onInput={() => {
+          if (!isDemo) setDirty(true);
+        }}
         className="overflow-hidden rounded-2xl border border-[#E2E6DF] bg-white"
       >
-        <div className="space-y-6 p-6">
+        <fieldset disabled={isDemo} className="space-y-6 p-6 disabled:opacity-90">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
               <label className="mb-1.5 block text-[12.5px] font-semibold text-[#111A17]">Razón social *</label>
@@ -219,6 +237,7 @@ export function ConfiguracionPage() {
               <label className="mb-1.5 block text-[12.5px] font-semibold text-[#111A17]">Condición frente al IVA *</label>
               <Select
                 value={condicionIva}
+                disabled={isDemo}
                 onChange={(v) => {
                   setCondicionIva(v);
                   setDirty(true);
@@ -276,6 +295,7 @@ export function ConfiguracionPage() {
                   </label>
                   <Select
                     value={categoriaMonotributo}
+                    disabled={isDemo}
                     onChange={handleCategoriaChange}
                     options={Object.entries(MONOTRIBUTO_ESCALAS).map(([cat, cap]) => ({
                       value: cat,
@@ -354,6 +374,7 @@ export function ConfiguracionPage() {
                 </label>
                 <Select
                   value={puntoVentaDefaultId}
+                  disabled={isDemo}
                   onChange={(v) => {
                     setPuntoVentaDefaultId(v);
                     setDirty(true);
@@ -373,6 +394,7 @@ export function ConfiguracionPage() {
                 </label>
                 <Select
                   value={listaPrecioDefaultId}
+                  disabled={isDemo}
                   onChange={(v) => {
                     setListaPrecioDefaultId(v);
                     setDirty(true);
@@ -385,13 +407,13 @@ export function ConfiguracionPage() {
               </div>
             </div>
           </div>
-        </div>
+        </fieldset>
 
         <div className="flex items-center justify-end gap-2 border-t border-[#E2E6DF] bg-[#F9FAF8] px-6 py-4">
           <button
             type="submit"
-            disabled={saving}
-            className="inline-flex h-10 items-center gap-2 rounded-xl bg-[#0F6B54] px-5 text-[13.5px] font-semibold text-white shadow-sm transition hover:bg-[#0B5542] disabled:opacity-60"
+            disabled={saving || isDemo}
+            className="inline-flex h-10 items-center gap-2 rounded-xl bg-[#0F6B54] px-5 text-[13.5px] font-semibold text-white shadow-sm transition hover:bg-[#0B5542] disabled:cursor-not-allowed disabled:opacity-50"
           >
             {saving ? (
               <>

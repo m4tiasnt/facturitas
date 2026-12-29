@@ -33,6 +33,7 @@ import { hasOpenOverlay, registerEscapeHandler } from '../../utils/overlayStack'
 import { BrandLogo } from '../ui/BrandLogo';
 import { ConfirmModal, Modal } from '../ui/Modal';
 import { CommandPalette } from './CommandPalette';
+import { isDemoEnvironment, isDemoProtectedUser } from '../../features/demo/demoAccounts';
 
 const IS_MAC = isMacPlatform();
 
@@ -149,6 +150,8 @@ export function AppShell() {
 
   const modoArca = (configEmisor?.modoArca ?? configSistema?.modoArca ?? '').toUpperCase();
   const showEnvBadge = modoArca === 'SIMULACION' || modoArca === 'HOMOLOGACION';
+  const isDemo = isDemoEnvironment(configSistema);
+  const isProtectedDemoUser = isDemo && isDemoProtectedUser(user?.usuario);
 
   const initials =
     `${user?.nombre?.[0] ?? ''}${user?.apellido?.[0] ?? ''}`.toUpperCase() ||
@@ -341,17 +344,28 @@ export function AppShell() {
                 )}
                 <button
                   type="button"
+                  disabled={isProtectedDemoUser}
+                  title={
+                    isProtectedDemoUser
+                      ? 'Las contraseñas de las cuentas de prueba están protegidas en modo demostración'
+                      : undefined
+                  }
                   onClick={() => {
+                    if (isProtectedDemoUser) return;
                     setUserMenuOpen(false);
                     setClaveActual('');
                     setClaveNueva('');
                     setClaveConfirm('');
                     setChangePassOpen(true);
                   }}
-                  className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[12.5px] text-[#DCE6E1] transition hover:bg-[#244037] hover:text-white"
+                  className={`flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[12.5px] transition ${
+                    isProtectedDemoUser
+                      ? 'cursor-not-allowed text-[#93ABA2]/60'
+                      : 'text-[#DCE6E1] hover:bg-[#244037] hover:text-white'
+                  }`}
                 >
                   <KeyRound className="h-3.5 w-3.5 text-[#93ABA2]" />
-                  Cambiar contraseña
+                  <span>Cambiar contraseña</span>
                 </button>
                 <button
                   type="button"

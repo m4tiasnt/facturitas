@@ -66,6 +66,7 @@ class PuntoVentaServiceTest {
         PuntoVenta pv = PuntoVenta.builder().numero(4).descripcion("Depósito").build();
         pv.setId(4L);
         when(puntoVentaRepository.findById(4L)).thenReturn(Optional.of(pv));
+        when(puntoVentaRepository.countByFechaBajaIsNull()).thenReturn(2L);
         when(puntoVentaRepository.save(any(PuntoVenta.class))).thenAnswer(inv -> inv.getArgument(0));
 
         puntoVentaService.eliminar(4L);
@@ -74,5 +75,17 @@ class PuntoVentaServiceTest {
         PuntoVentaDTO restaurado = puntoVentaService.restaurar(4L);
         assertThat(restaurado.isActivo()).isTrue();
         assertThat(restaurado.getFechaBaja()).isNull();
+    }
+
+    @Test
+    void eliminarRechazaBajaDelUltimoPuntoDeVentaActivo() {
+        PuntoVenta pv = PuntoVenta.builder().numero(1).descripcion("Casa Central").build();
+        pv.setId(1L);
+        when(puntoVentaRepository.findById(1L)).thenReturn(Optional.of(pv));
+        when(puntoVentaRepository.countByFechaBajaIsNull()).thenReturn(1L);
+
+        assertThatThrownBy(() -> puntoVentaService.eliminar(1L))
+                .isInstanceOf(ResponseStatusException.class)
+                .satisfies(ex -> assertThat(((ResponseStatusException) ex).getStatusCode()).isEqualTo(HttpStatus.CONFLICT));
     }
 }
