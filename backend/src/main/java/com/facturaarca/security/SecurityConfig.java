@@ -79,17 +79,6 @@ public class SecurityConfig {
                         .requestMatchers("/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**").permitAll()
                         .requestMatchers("/actuator/health").permitAll()
 
-                        // Frontend SPA y recursos estáticos (contenedor único)
-                        .requestMatchers(HttpMethod.GET,
-                                "/", "/index.html", "/assets/**",
-                                "/favicon.ico", "/favicon.svg", "/apple-touch-icon.png",
-                                "/icon-192.png", "/icon-512.png", "/maskable-512.png", "/site.webmanifest",
-                                "/login", "/p/**", "/c/**",
-                                "/comprobantes", "/comprobantes/**", "/facturas",
-                                "/presupuestos", "/cobros", "/clientes", "/articulos",
-                                "/catalogos", "/auditoria", "/puntos-venta", "/usuarios", "/configuracion"
-                        ).permitAll()
-
                         // Solo ADMIN: usuarios, configuración fiscal y ABM de puntos de venta
                         .requestMatchers("/api/usuarios/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.PUT, "/api/config/emisor").hasRole("ADMIN")

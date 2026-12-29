@@ -43,7 +43,7 @@
 | **Backend** | Java 21, Spring Boot 3.2, Spring Security (JWT), Spring Data JPA, Flyway (`V1`–`V8`), iText 9 (PDF), Apache POI (Excel), BouncyCastle + JAX-WS (ARCA) |
 | **Frontend** | React 19, TypeScript 5, Tailwind CSS v4, Vite 6, Motion 12, route-level `React.lazy` code-splitting, `Ctrl K` / `⌘K` Command Palette |
 | **Database** | PostgreSQL 14+ with `NUMERIC(14,2)` / `BigDecimal` monetary precision |
-| **Deployment** | Multi-stage single container ([`Dockerfile`](./Dockerfile)) + [`docker-compose.yml`](./docker-compose.yml) + Railway-ready config ([`railway.json`](./railway.json)) |
+| **Deployment** | Backend API in Docker ([`Dockerfile`](./Dockerfile)) + [`docker-compose.yml`](./docker-compose.yml) on Railway ([`railway.json`](./railway.json)) and frontend on Cloudflare Workers ([`frontend/wrangler.jsonc`](./frontend/wrangler.jsonc)) |
 
 ---
 
@@ -63,13 +63,13 @@
 
 ### Option 1 — Docker Compose (fastest)
 
-Starts PostgreSQL 16 + the single-container app (Spring Boot + embedded React SPA) with migrations and realistic seed data automatically applied:
+Starts PostgreSQL 16 + the Spring Boot API with migrations and realistic seed data automatically applied:
 
 ```bash
 docker compose up --build
 ```
 
-App available at **`http://localhost:8080`**.
+API available at **`http://localhost:8080`** (for the web UI, run `npm run dev` inside `frontend/`).
 
 ---
 
@@ -129,7 +129,7 @@ Web app available at **`http://localhost:5173`**.
 
 ## Deployment & Documentation
 
-- **[`docs/deploy-railway.md`](./docs/deploy-railway.md)** — Step-by-step Railway Free Plan deployment guide (single container + PostgreSQL) and RAM / cold-start tuning.
+- **[`docs/deploy-railway.md`](./docs/deploy-railway.md)** — Step-by-step guide to deploy the backend and PostgreSQL on Railway Free Plan and the frontend on Cloudflare Workers.
 - **[`PRODUCT.md`](./PRODUCT.md)** — Product purpose, personas, capabilities, and scope constraints.
 - **[`DESIGN.md`](./DESIGN.md)** — *Estudio Verde* design system, typography, and UI/UX patterns.
 - **[`docs/brand/BRAND-GUIDELINES.md`](./docs/brand/BRAND-GUIDELINES.md)** — Brand mark specifications and visual identity rules.

@@ -1,19 +1,10 @@
 # ==============================================================================
-# Facturitas v2.0 — Contenedor único (React 19 SPA + Spring Boot 3.2 / Java 21)
+# Facturitas v2.0 — Backend API (Spring Boot 3.2 / Java 21)
 # Optimizado para Railway Free Plan (512 MB RAM, Serverless sleep-friendly)
+# El frontend React 19 se despliega por separado en Cloudflare Workers.
 # ==============================================================================
 
-# --- Etapa 1: Build del frontend (React + Vite) ---
-FROM node:20-alpine AS frontend-build
-WORKDIR /app/frontend
-
-COPY frontend/package.json frontend/package-lock.json ./
-RUN npm ci
-
-COPY frontend/ ./
-RUN npm run build
-
-# --- Etapa 2: Build del backend con el frontend embebido en classpath:/static ---
+# --- Etapa 1: Build del backend (Spring Boot JAR en capas) ---
 FROM eclipse-temurin:21-jdk-alpine AS backend-build
 WORKDIR /app/backend
 
@@ -22,14 +13,13 @@ COPY backend/gradle ./gradle
 RUN sed -i 's/\r$//' gradlew && chmod +x gradlew && ./gradlew dependencies --no-daemon || true
 
 COPY backend/src ./src
-COPY --from=frontend-build /app/frontend/dist ./src/main/resources/static
 
 RUN ./gradlew bootJar --no-daemon -x test && \
     BOOT_JAR=$(ls build/libs/*.jar | grep -v -- '-plain\.jar$' | head -n 1) && \
     mkdir -p /app/extracted && \
     java -Djarmode=layertools -jar "$BOOT_JAR" extract --destination /app/extracted
 
-# --- Etapa 3: Runtime liviano (JRE 21 Alpine + usuario no-root + cold start rápido en 512 MB) ---
+# --- Etapa 2: Runtime liviano (JRE 21 Alpine + usuario no-root + cold start rápido en 512 MB) ---
 FROM eclipse-temurin:21-jre-alpine AS runtime
 WORKDIR /app
 

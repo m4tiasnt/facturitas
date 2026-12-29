@@ -43,7 +43,7 @@
 | **Backend** | Java 21, Spring Boot 3.2, Spring Security (JWT), Spring Data JPA, Flyway (`V1`–`V8`), iText 9 (PDF), Apache POI (Excel), BouncyCastle + JAX-WS (ARCA) |
 | **Frontend** | React 19, TypeScript 5, Tailwind CSS v4, Vite 6, Motion 12, code-splitting por ruta (`React.lazy`), paleta `Ctrl K` / `⌘K` |
 | **Base de datos** | PostgreSQL 14+ con precisión monetaria `NUMERIC(14,2)` / `BigDecimal` |
-| **Despliegue** | Contenedor único multi-stage ([`Dockerfile`](./Dockerfile)) + [`docker-compose.yml`](./docker-compose.yml) + configuración lista para Railway ([`railway.json`](./railway.json)) |
+| **Despliegue** | Backend API en Docker ([`Dockerfile`](./Dockerfile)) + [`docker-compose.yml`](./docker-compose.yml) en Railway ([`railway.json`](./railway.json)) y frontend en Cloudflare Workers ([`frontend/wrangler.jsonc`](./frontend/wrangler.jsonc)) |
 
 ---
 
@@ -63,13 +63,13 @@
 
 ### Opción 1 — Con Docker Compose (más rápida)
 
-Levanta PostgreSQL 16 + el contenedor único (Spring Boot + React SPA embebida) con las migraciones y datos de ejemplo ya cargados:
+Levanta PostgreSQL 16 + la API Spring Boot con las migraciones y datos de ejemplo ya cargados:
 
 ```bash
 docker compose up --build
 ```
 
-Aplicación disponible en **`http://localhost:8080`**.
+API disponible en **`http://localhost:8080`** (para la interfaz web, corré `npm run dev` en `frontend/`).
 
 ---
 
@@ -129,7 +129,7 @@ Aplicación disponible en **`http://localhost:5173`**.
 
 ## Despliegue y documentación
 
-- **[`docs/deploy-railway.md`](./docs/deploy-railway.md)** — Guía paso a paso para desplegar gratis en Railway (contenedor único + PostgreSQL) y optimizaciones de RAM / cold start.
+- **[`docs/deploy-railway.md`](./docs/deploy-railway.md)** — Guía paso a paso para desplegar el backend y PostgreSQL gratis en Railway y el frontend en Cloudflare Workers.
 - **[`PRODUCT.md`](./PRODUCT.md)** — Alcance del producto, roles y principios de diseño.
 - **[`DESIGN.md`](./DESIGN.md)** — Sistema de diseño *Estudio Verde*, tipografía y patrones de interfaz.
 - **[`docs/brand/BRAND-GUIDELINES.md`](./docs/brand/BRAND-GUIDELINES.md)** — Manual de identidad visual y marca vectorial.

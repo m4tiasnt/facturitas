@@ -12,10 +12,10 @@ docs
 *.md
 LICENSE
 
+# Frontend (se despliega en Cloudflare Workers)
+frontend
+
 # Dependencias y artefactos locales
-frontend/node_modules
-frontend/dist
-frontend/tsconfig.tsbuildinfo
 backend/build
 backend/.gradle
 backend/ta_wsfe_cache.xml
