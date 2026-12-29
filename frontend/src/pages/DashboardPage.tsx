@@ -360,9 +360,9 @@ export function DashboardPage() {
             {monotributoStats && (
               <div className="flex flex-col justify-between rounded-2xl border border-[#E2E6DF] bg-white p-5 lg:col-span-4">
                 <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <h2 className="text-[15px] font-semibold text-[#111A17]">Recategorización Monotributo</h2>
-                    <span className="rounded-md border border-[#B5DFD2] bg-[#EBF7F3] px-2 py-0.5 text-[11.5px] font-bold text-[#0B5542]">
+                  <div className="flex items-start justify-between gap-3">
+                    <h2 className="text-[15px] font-semibold leading-snug text-[#111A17]">Recategorización Monotributo</h2>
+                    <span className="shrink-0 whitespace-nowrap rounded-md border border-[#B5DFD2] bg-[#EBF7F3] px-2 py-0.5 text-[11.5px] font-bold text-[#0B5542]">
                       Cat. {monotributoStats.categoria}
                     </span>
                   </div>
@@ -410,9 +410,9 @@ export function DashboardPage() {
                 </div>
 
                 <div className="mt-5 rounded-xl border border-[#E2E6DF] bg-[#F9FAF8] p-3 text-[12.5px]">
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-center justify-between gap-2">
                     <span className="text-[#65766F]">Margen disponible</span>
-                    <span className="font-semibold text-[#111A17] tabular">
+                    <span className="whitespace-nowrap font-semibold text-[#111A17] tabular">
                       {formatARS(monotributoStats.restante)}
                     </span>
                   </div>
