@@ -5,6 +5,7 @@ import { AuthProvider, useAuth } from './context/AuthContext';
 import { ToastProvider } from './context/ToastContext';
 import { UnsavedChangesProvider } from './context/UnsavedChangesContext';
 import { AppShell } from './components/layout/AppShell';
+import { ServerWakeupScreen } from './components/ui/ServerWakeupScreen';
 
 const LoginPage = lazy(() => import('./pages/LoginPage').then((m) => ({ default: m.LoginPage })));
 const DocumentoPublicoPage = lazy(() =>
@@ -37,16 +38,7 @@ function RouteFallback() {
 }
 
 function FullscreenFallback({ waking = false }: { waking?: boolean }) {
-  return (
-    <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-[#F5F6F3] px-6 text-center">
-      <div className="h-7 w-7 animate-spin rounded-full border-2 border-[#E2E6DF] border-t-[#0F6B54]" />
-      {waking && (
-        <p className="max-w-xs text-[13px] leading-relaxed text-[#41514B]">
-          Iniciando el servidor… En entornos demo puede demorar unos segundos la primera vez.
-        </p>
-      )}
-    </div>
-  );
+  return <ServerWakeupScreen waking={waking} />;
 }
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
