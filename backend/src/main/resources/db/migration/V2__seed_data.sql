@@ -1,22 +1,25 @@
 -- =======================================================================================
--- V2: Datos iniciales (seed) para Facturitas v2.0
--- Credenciales de desarrollo (BCrypt):
+-- V2: Datos iniciales (seed) consolidados para Facturitas v2.0
+-- Credenciales demo (BCrypt):
 --   admin       / admin123       (ROL: ADMIN)
+--   encargado   / facturador123  (ROL: ENCARGADO)
 --   facturador  / facturador123  (ROL: FACTURADOR)
---   clopez      / facturador123  (ROL: FACTURADOR)
---   amartinez   / facturador123  (ROL: FACTURADOR)
---   lgomez      / facturador123  (ROL: FACTURADOR, activo = false)
+--   contador    / facturador123  (ROL: CONTADOR)
+-- Cuentas adicionales de ejemplo (BCrypt de 'facturador123'):
+--   clopez, amartinez (FACTURADOR, activos) y lgomez (FACTURADOR, inactivo)
 -- =======================================================================================
 
 SET search_path TO model;
 
 -- 1. USUARIOS
 INSERT INTO model.usuarios (id, usuario, clave, nombre, apellido, email, rol, activo) VALUES
-(1, 'admin',      '$2a$10$/gdQmYbI8tebzeVUFwMOguVCaSusq8Ts52NYl5JgZuypCnRmzL8PW', 'Administrador', 'Sistema',  'admin@facturitas.local',      'ADMIN',      TRUE),
-(2, 'facturador', '$2a$10$jM8TuZue/lHY3i7t1DJMfuXpx0TycQ0K76krzHXZL9dTkwY1koWV2', 'María',         'García',   'facturador@facturitas.local', 'FACTURADOR', TRUE),
-(3, 'clopez',     '$2a$10$jM8TuZue/lHY3i7t1DJMfuXpx0TycQ0K76krzHXZL9dTkwY1koWV2', 'Carlos',        'López',    'clopez@facturitas.local',     'FACTURADOR', TRUE),
-(4, 'amartinez',  '$2a$10$jM8TuZue/lHY3i7t1DJMfuXpx0TycQ0K76krzHXZL9dTkwY1koWV2', 'Ana',           'Martínez', 'amartinez@facturitas.local',  'FACTURADOR', TRUE),
-(5, 'lgomez',     '$2a$10$jM8TuZue/lHY3i7t1DJMfuXpx0TycQ0K76krzHXZL9dTkwY1koWV2', 'Laura',         'Gómez',    'lgomez@facturitas.local',     'FACTURADOR', FALSE);
+(1, 'admin',      '$2a$10$/gdQmYbI8tebzeVUFwMOguVCaSusq8Ts52NYl5JgZuypCnRmzL8PW', 'Administrador', 'Sistema',   'admin@facturitas.local',      'ADMIN',      TRUE),
+(2, 'facturador', '$2a$10$jM8TuZue/lHY3i7t1DJMfuXpx0TycQ0K76krzHXZL9dTkwY1koWV2', 'María',         'García',    'facturador@facturitas.local', 'FACTURADOR', TRUE),
+(3, 'clopez',     '$2a$10$jM8TuZue/lHY3i7t1DJMfuXpx0TycQ0K76krzHXZL9dTkwY1koWV2', 'Carlos',        'López',     'clopez@facturitas.local',     'FACTURADOR', TRUE),
+(4, 'amartinez',  '$2a$10$jM8TuZue/lHY3i7t1DJMfuXpx0TycQ0K76krzHXZL9dTkwY1koWV2', 'Ana',           'Martínez',  'amartinez@facturitas.local',  'FACTURADOR', TRUE),
+(5, 'lgomez',     '$2a$10$jM8TuZue/lHY3i7t1DJMfuXpx0TycQ0K76krzHXZL9dTkwY1koWV2', 'Laura',         'Gómez',     'lgomez@facturitas.local',     'FACTURADOR', FALSE),
+(6, 'encargado',  '$2a$10$jM8TuZue/lHY3i7t1DJMfuXpx0TycQ0K76krzHXZL9dTkwY1koWV2', 'Lucas',         'Fernández', 'encargado@facturitas.local',  'ENCARGADO',  TRUE),
+(7, 'contador',   '$2a$10$jM8TuZue/lHY3i7t1DJMfuXpx0TycQ0K76krzHXZL9dTkwY1koWV2', 'Valeria',       'Ríos',      'contador@facturitas.local',   'CONTADOR',   TRUE);
 
 -- 2. CONDICIONES IVA (códigos oficiales ARCA / RG 5616)
 INSERT INTO model.condiciones_iva (id, fecha_alta, fecha_modificacion, codigo_afip, denominacion, usuario_carga_id, usuario_modificacion_id) VALUES
@@ -25,19 +28,19 @@ INSERT INTO model.condiciones_iva (id, fecha_alta, fecha_modificacion, codigo_af
 (3, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 5, 'Consumidor Final',      1, 1),
 (4, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 4, 'Exento',                1, 1);
 
--- 3. CONTACTOS
+-- 3. CONTACTOS (emails ficticios en dominio reservado @ejemplo.ar)
 INSERT INTO model.contactos (id, celular, email, telefono) VALUES
-(1,  '2615123456', 'empresademos.a@mail.com',        '4261000'),
-(2,  '2615231123', 'juangomez@mail.com',             '4261137'),
-(3,  '2615338790', 'democentersrl@mail.com',         '4261274'),
-(4,  '2615446457', 'ferreteriaeltornillo@mail.com',  '4261411'),
-(5,  '2615555555', 'tecnologicamendoza@mail.com',    '4261555'),
-(6,  '2615666666', 'libreriaestudiantil@mail.com',   '4261666'),
-(7,  '2615777777', 'supermercado@mail.com',          '4261777'),
-(8,  '2615888888', 'ropa_deportiva@mail.com',        '4261888'),
-(9,  '2615999999', 'estudio_contable@mail.com',      '4261999'),
-(10, '2615000000', 'perez_juan_hijo@mail.com',       '4262000'),
-(11, '2615111222', 'electrohogar@mail.com',          '4262111');
+(1,  '2615123456', 'empresademos.a@ejemplo.ar',        '4261000'),
+(2,  '2615231123', 'juangomez@ejemplo.ar',             '4261137'),
+(3,  '2615338790', 'democentersrl@ejemplo.ar',         '4261274'),
+(4,  '2615446457', 'ferreteriaeltornillo@ejemplo.ar',  '4261411'),
+(5,  '2615555555', 'tecnologicamendoza@ejemplo.ar',    '4261555'),
+(6,  '2615666666', 'libreriaestudiantil@ejemplo.ar',   '4261666'),
+(7,  '2615777777', 'supermercado@ejemplo.ar',          '4261777'),
+(8,  '2615888888', 'ropa_deportiva@ejemplo.ar',        '4261888'),
+(9,  '2615999999', 'estudio_contable@ejemplo.ar',      '4261999'),
+(10, '2615000000', 'perez_juan_hijo@ejemplo.ar',       '4262000'),
+(11, '2615111222', 'electrohogar@ejemplo.ar',          '4262111');
 
 -- 4. DOMICILIOS
 INSERT INTO model.domicilios (id, nombre_calle, numero_calle) VALUES
@@ -53,7 +56,7 @@ INSERT INTO model.domicilios (id, nombre_calle, numero_calle) VALUES
 (10, 'Perú',                '400'),
 (11, 'Colón',               '750');
 
--- 5. CLIENTES (con condicion_iva_id por defecto)
+-- 5. CLIENTES (todos con CUIT Módulo 11 válido)
 INSERT INTO model.clientes (id, fecha_alta, fecha_modificacion, cuit_cuil, denominacion, usuario_carga_id, usuario_modificacion_id, contacto_id, domicilio_id, condicion_iva_id) VALUES
 (1,  CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, '30-12345678-1', 'Empresa Demo S.A.',              1, 1, 1,  1,  1),
 (2,  CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, '20-12345678-6', 'Juan Gómez',                     1, 1, 2,  2,  2),
@@ -73,13 +76,13 @@ INSERT INTO model.tipos_moneda (id, fecha_alta, fecha_modificacion, codigo_afip,
 
 -- 7. PUNTOS DE VENTA
 INSERT INTO model.puntos_venta (id, fecha_alta, fecha_modificacion, descripcion, domicilio_comercial, numero, tipo_emision, usuario_carga_id, usuario_modificacion_id) VALUES
-(1, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'Casa Central',    'Av. Siempre Viva 123',   1, 'Electronica', 1, 1),
-(2, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'Sucursal Norte',  'Av. San Martín 456',     2, 'Electronica', 1, 1),
-(3, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'Sucursal Sur',    'Belgrano 789',           3, 'Electronica', 1, 1),
-(4, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'Depósito',        'Ruta 40 Km 12',          5, 'Electronica', 1, 1),
-(5, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'Sucursal Este',   'San Juan 1020',          6, 'Electronica', 2, 2),
-(6, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'Sucursal Oeste',  'Paso de los Andes 500',  7, 'Electronica', 3, 3),
-(7, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'Punto Online',    'Internet',               8, 'Electronica', 4, 4);
+(1, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'Casa Central',   'Av. San Martín 1140, Mendoza', 1, 'Electronica', 1, 1),
+(2, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'Sucursal Norte', 'Av. San Martín 456',           2, 'Electronica', 1, 1),
+(3, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'Sucursal Sur',   'Belgrano 789',                 3, 'Electronica', 1, 1),
+(4, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'Depósito',       'Ruta 40 Km 12',                5, 'Electronica', 1, 1),
+(5, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'Sucursal Este',  'San Juan 1020',                6, 'Electronica', 2, 2),
+(6, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'Sucursal Oeste', 'Paso de los Andes 500',        7, 'Electronica', 3, 3),
+(7, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'Punto Online',   'Internet',                     8, 'Electronica', 4, 4);
 
 -- 8. RUBROS
 INSERT INTO model.rubros (id, fecha_alta, fecha_modificacion, codigo, denominacion, usuario_carga_id, usuario_modificacion_id) VALUES
@@ -105,30 +108,35 @@ INSERT INTO model.marcas (id, fecha_alta, fecha_modificacion, codigo, denominaci
 (10, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 10, 'HP',        4, 4),
 (11, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 11, 'Lenovo',    4, 4);
 
--- 10. ARTÍCULOS
-INSERT INTO model.articulos (id, fecha_alta, fecha_modificacion, codigo, denominacion, usuario_carga_id, usuario_modificacion_id, marca_id, rubro_id) VALUES
-(1,  CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'ART001', 'Mouse Inalámbrico',       1, 1, 1,    1),
-(2,  CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'ART002', 'TV Samsung 55',           1, 1, 2,    1),
-(3,  CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'ART003', 'Celular Samsung A54',     1, 1, 2,    1),
-(4,  CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'ART004', 'Heladera LG',             1, 1, 3,    1),
-(5,  CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'ART005', 'Monitor LG 27',           1, 1, 3,    1),
-(6,  CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'ART006', 'Silla de Madera',         1, 1, 1,    2),
-(7,  CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'ART007', 'Parlante Sony',           1, 1, 4,    1),
-(8,  CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'ART008', 'Mesa de Luz',             1, 1, NULL, 2),
-(9,  CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'ART009', 'Teclado Mecánico',        1, 1, 1,    1),
-(10, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'ART010', 'Teclado Inalámbrico',     2, 2, 5,    1),
-(11, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'ART011', 'Auriculares Bluetooth',   2, 2, 4,    1),
-(12, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'ART012', 'Caja de Lapiceras',       2, 2, 6,    3),
-(13, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'ART013', 'Martillo',                2, 2, 1,    4),
-(14, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'ART014', 'Notebook HP 15',          4, 4, 10,   7),
-(15, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'ART015', 'Notebook Lenovo ThinkPad',4, 4, 11,   7),
-(16, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'ART016', 'Zapatillas Running',      1, 1, 7,    5),
-(17, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'ART017', 'Remera Deportiva',        1, 1, 8,    5),
-(18, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'ART018', 'Caja de Alfajores',       3, 3, 9,    6),
-(19, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'ART019', 'Caramelos 1kg',           3, 3, 9,    6),
-(20, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'ART020', 'Impresora HP Laser',      4, 4, 10,   7),
-(21, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'ART021', 'Monitor Samsung 24',      1, 1, 2,    7),
-(22, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'ART022', 'Mouse Logitech G203',     2, 2, 5,    7);
+-- 10. ARTÍCULOS Y SERVICIOS (con stock realista inicial y servicio para abonos)
+INSERT INTO model.articulos (
+    id, fecha_alta, fecha_modificacion, codigo, denominacion,
+    usuario_carga_id, usuario_modificacion_id, marca_id, rubro_id,
+    tipo, controla_stock, stock_actual, stock_minimo, unidad_medida, costo, alicuota_iva
+) VALUES
+(1,  CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'ART001', 'Mouse Inalámbrico',             1, 1, 1,    1, 'PRODUCTO', TRUE,  16.000, 5.000, 'u.',  NULL, 21.00),
+(2,  CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'ART002', 'TV Samsung 55',                 1, 1, 2,    1, 'PRODUCTO', TRUE,  17.000, 5.000, 'u.',  NULL, 21.00),
+(3,  CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'ART003', 'Celular Samsung A54',           1, 1, 2,    1, 'PRODUCTO', TRUE,  18.000, 5.000, 'u.',  NULL, 21.00),
+(4,  CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'ART004', 'Heladera LG',                   1, 1, 3,    1, 'PRODUCTO', TRUE,  19.000, 5.000, 'u.',  NULL, 21.00),
+(5,  CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'ART005', 'Monitor LG 27',                 1, 1, 3,    1, 'PRODUCTO', TRUE,   3.000, 5.000, 'u.',  NULL, 21.00),
+(6,  CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'ART006', 'Silla de Madera',               1, 1, 1,    2, 'PRODUCTO', TRUE,  21.000, 5.000, 'u.',  NULL, 21.00),
+(7,  CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'ART007', 'Parlante Sony',                 1, 1, 4,    1, 'PRODUCTO', TRUE,   0.000, 5.000, 'u.',  NULL, 21.00),
+(8,  CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'ART008', 'Mesa de Luz',                   1, 1, NULL, 2, 'PRODUCTO', TRUE,  23.000, 5.000, 'u.',  NULL, 21.00),
+(9,  CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'ART009', 'Teclado Mecánico',              1, 1, 1,    1, 'PRODUCTO', TRUE,  24.000, 5.000, 'u.',  NULL, 21.00),
+(10, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'ART010', 'Teclado Inalámbrico',           2, 2, 5,    1, 'PRODUCTO', TRUE,   3.000, 5.000, 'u.',  NULL, 21.00),
+(11, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'ART011', 'Auriculares Bluetooth',         2, 2, 4,    1, 'PRODUCTO', TRUE,  26.000, 5.000, 'u.',  NULL, 21.00),
+(12, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'ART012', 'Caja de Lapiceras',             2, 2, 6,    3, 'PRODUCTO', TRUE,  15.000, 5.000, 'u.',  NULL, 21.00),
+(13, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'ART013', 'Martillo',                      2, 2, 1,    4, 'PRODUCTO', TRUE,  16.000, 5.000, 'u.',  NULL, 21.00),
+(14, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'ART014', 'Notebook HP 15',                4, 4, 10,   7, 'PRODUCTO', TRUE,   0.000, 5.000, 'u.',  NULL, 21.00),
+(15, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'ART015', 'Notebook Lenovo ThinkPad',      4, 4, 11,   7, 'PRODUCTO', TRUE,   3.000, 5.000, 'u.',  NULL, 21.00),
+(16, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'ART016', 'Zapatillas Running',            1, 1, 7,    5, 'PRODUCTO', TRUE,  19.000, 5.000, 'u.',  NULL, 21.00),
+(17, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'ART017', 'Remera Deportiva',              1, 1, 8,    5, 'PRODUCTO', TRUE,  20.000, 5.000, 'u.',  NULL, 21.00),
+(18, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'ART018', 'Caja de Alfajores',             3, 3, 9,    6, 'PRODUCTO', TRUE,  21.000, 5.000, 'u.',  NULL, 21.00),
+(19, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'ART019', 'Caramelos 1kg',                 3, 3, 9,    6, 'PRODUCTO', TRUE,  22.000, 5.000, 'u.',  NULL, 21.00),
+(20, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'ART020', 'Impresora HP Laser',            4, 4, 10,   7, 'PRODUCTO', TRUE,   3.000, 5.000, 'u.',  NULL, 21.00),
+(21, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'ART021', 'Monitor Samsung 24',            1, 1, 2,    7, 'PRODUCTO', TRUE,   0.000, 5.000, 'u.',  NULL, 21.00),
+(22, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'ART022', 'Mouse Logitech G203',           2, 2, 5,    7, 'PRODUCTO', TRUE,  25.000, 5.000, 'u.',  NULL, 21.00),
+(23, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'SRV001', 'Soporte y mantenimiento mensual', 1, 1, 1,  7, 'SERVICIO', FALSE,  0.000, 0.000, 'mes', NULL,  0.00);
 
 -- 11. LISTAS DE PRECIOS
 INSERT INTO model.listas_precio (id, fecha_alta, fecha_modificacion, codigo, denominacion, usuario_carga_id, usuario_modificacion_id) VALUES
@@ -136,7 +144,30 @@ INSERT INTO model.listas_precio (id, fecha_alta, fecha_modificacion, codigo, den
 (2, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'LP002', 'Lista Mayorista', 2, 2),
 (3, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'LP003', 'Lista Empleados', 1, 1);
 
--- 12. PRECIOS POR ARTÍCULO EN LISTA DE PRECIOS
+-- 12. CONFIGURACIÓN DEL EMISOR (singleton)
+INSERT INTO model.configuracion_emisor (
+    nombre_fantasia, razon_social, cuit, condicion_iva,
+    ingresos_brutos, inicio_actividades, domicilio_fiscal,
+    categoria_monotributo, tope_anual_monotributo,
+    alias_cbu, titular_cuenta,
+    punto_venta_default_id, lista_precio_default_id
+) VALUES (
+    'Facturitas',
+    'Martín Alejandro Gómez',
+    '20-30456781-4',
+    'MONOTRIBUTO',
+    'Exento',
+    '01/01/2024',
+    'Av. San Martín 1140, Mendoza',
+    'E',
+    26977793.00,
+    'facturitas.demo.mp',
+    'Martín Alejandro Gómez',
+    1,
+    1
+);
+
+-- 13. PRECIOS POR ARTÍCULO EN LISTA DE PRECIOS
 INSERT INTO model.lista_precio_articulo (id, fecha_alta, fecha_modificacion, precio_venta, usuario_carga_id, usuario_modificacion_id, articulo_id, lista_precio_id) VALUES
 (1,  CURRENT_TIMESTAMP, CURRENT_TIMESTAMP,   1500.00, 1, 1, 1,  1),
 (2,  CURRENT_TIMESTAMP, CURRENT_TIMESTAMP,  75000.00, 1, 1, 2,  1),
@@ -203,97 +234,241 @@ INSERT INTO model.lista_precio_articulo (id, fecha_alta, fecha_modificacion, pre
 (63, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP,   3825.00, 3, 3, 19, 2),
 (64, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP,   3600.00, 3, 3, 19, 3),
 (65, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP,  38250.00, 4, 4, 20, 2),
-(66, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP,  36000.00, 4, 4, 20, 3);
+(66, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP,  36000.00, 4, 4, 20, 3),
+(67, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP,  48000.00, 1, 1, 23, 1);
 
--- 13. FACTURAS DE VENTA
--- Mezcla realista: 18 AUTORIZADA (últimos 6 meses), 6 BORRADOR, 3 RECHAZADA, 3 ANULADA
+-- 14. FACTURAS DE VENTA
+-- 18 AUTORIZADA (últimos 6 meses; #20/#24 pendientes y #21 parcial en cta. cte.),
+-- 6 BORRADOR, 3 RECHAZADA, 3 ANULADA
 INSERT INTO model.factura_venta (
     id, fecha_alta, fecha_modificacion, cae, cae_fecha_vencimiento, estado,
-    fecha_anulacion, fecha_emision, importe_cobrado, importe_saldo, importe_total,
+    fecha_anulacion, fecha_emision, condicion_venta, estado_cobro,
+    importe_cobrado, importe_saldo, importe_total,
     motivo_rechazo, numero, observaciones, resultado_afip,
     usuario_carga_id, usuario_modificacion_id, cliente_id, condicion_iva_id, punto_venta_id, tipo_moneda_id
 ) VALUES
 -- Mes -5 (~150 días atrás)
-(1,  CURRENT_TIMESTAMP - INTERVAL '155 days', CURRENT_TIMESTAMP - INTERVAL '155 days', '74250100000001', (CURRENT_DATE - INTERVAL '145 days')::date, 'AUTORIZADA', NULL, CURRENT_TIMESTAMP - INTERVAL '155 days',   3500.00, 0.00,   3500.00, NULL, 1, NULL, 'A', 1, 1, 1, 1, 1, 1),
-(2,  CURRENT_TIMESTAMP - INTERVAL '148 days', CURRENT_TIMESTAMP - INTERVAL '148 days', '74250100000002', (CURRENT_DATE - INTERVAL '138 days')::date, 'AUTORIZADA', NULL, CURRENT_TIMESTAMP - INTERVAL '148 days',  75000.00, 0.00,  75000.00, NULL, 2, 'Entrega en sucursal', 'A', 1, 1, 1, 1, 1, 1),
-(3,  CURRENT_TIMESTAMP - INTERVAL '142 days', CURRENT_TIMESTAMP - INTERVAL '142 days', '74250100000003', (CURRENT_DATE - INTERVAL '132 days')::date, 'AUTORIZADA', NULL, CURRENT_TIMESTAMP - INTERVAL '142 days',  25000.00, 0.00,  25000.00, NULL, 3, NULL, 'A', 1, 1, 1, 1, 1, 1),
+(1,  CURRENT_TIMESTAMP - INTERVAL '155 days', CURRENT_TIMESTAMP - INTERVAL '155 days', '74250100000001', (CURRENT_DATE - INTERVAL '145 days')::date, 'AUTORIZADA', NULL, CURRENT_TIMESTAMP - INTERVAL '155 days', 'CONTADO',          'COBRADA',     3500.00,     0.00,   3500.00, NULL, 1, NULL, 'A', 1, 1, 1, 1, 1, 1),
+(2,  CURRENT_TIMESTAMP - INTERVAL '148 days', CURRENT_TIMESTAMP - INTERVAL '148 days', '74250100000002', (CURRENT_DATE - INTERVAL '138 days')::date, 'AUTORIZADA', NULL, CURRENT_TIMESTAMP - INTERVAL '148 days', 'CONTADO',          'COBRADA',    75000.00,     0.00,  75000.00, NULL, 2, 'Entrega en sucursal', 'A', 1, 1, 1, 1, 1, 1),
+(3,  CURRENT_TIMESTAMP - INTERVAL '142 days', CURRENT_TIMESTAMP - INTERVAL '142 days', '74250100000003', (CURRENT_DATE - INTERVAL '132 days')::date, 'AUTORIZADA', NULL, CURRENT_TIMESTAMP - INTERVAL '142 days', 'CONTADO',          'COBRADA',    25000.00,     0.00,  25000.00, NULL, 3, NULL, 'A', 1, 1, 1, 1, 1, 1),
 
 -- Mes -4 (~120 días atrás)
-(4,  CURRENT_TIMESTAMP - INTERVAL '126 days', CURRENT_TIMESTAMP - INTERVAL '126 days', '74250200000001', (CURRENT_DATE - INTERVAL '116 days')::date, 'AUTORIZADA', NULL, CURRENT_TIMESTAMP - INTERVAL '126 days',   5000.00, 0.00,   5000.00, NULL, 1, NULL, 'A', 1, 1, 2, 2, 2, 1),
-(5,  CURRENT_TIMESTAMP - INTERVAL '118 days', CURRENT_TIMESTAMP - INTERVAL '118 days', '74250200000002', (CURRENT_DATE - INTERVAL '108 days')::date, 'AUTORIZADA', NULL, CURRENT_TIMESTAMP - INTERVAL '118 days',  60000.00, 0.00,  60000.00, NULL, 2, NULL, 'A', 1, 1, 3, 1, 2, 1),
-(6,  CURRENT_TIMESTAMP - INTERVAL '112 days', CURRENT_TIMESTAMP - INTERVAL '110 days', NULL,             NULL,                                       'ANULADA',    CURRENT_TIMESTAMP - INTERVAL '110 days', NULL, 30000.00, 0.00, 30000.00, NULL, NULL, 'Anulada por cambio de razón social', NULL, 1, 1, 1, 1, 4, 1),
+(4,  CURRENT_TIMESTAMP - INTERVAL '126 days', CURRENT_TIMESTAMP - INTERVAL '126 days', '74250200000001', (CURRENT_DATE - INTERVAL '116 days')::date, 'AUTORIZADA', NULL, CURRENT_TIMESTAMP - INTERVAL '126 days', 'CONTADO',          'COBRADA',     5000.00,     0.00,   5000.00, NULL, 1, NULL, 'A', 1, 1, 2, 2, 2, 1),
+(5,  CURRENT_TIMESTAMP - INTERVAL '118 days', CURRENT_TIMESTAMP - INTERVAL '118 days', '74250200000002', (CURRENT_DATE - INTERVAL '108 days')::date, 'AUTORIZADA', NULL, CURRENT_TIMESTAMP - INTERVAL '118 days', 'CONTADO',          'COBRADA',    60000.00,     0.00,  60000.00, NULL, 2, NULL, 'A', 1, 1, 3, 1, 2, 1),
+(6,  CURRENT_TIMESTAMP - INTERVAL '112 days', CURRENT_TIMESTAMP - INTERVAL '110 days', NULL,             NULL,                                       'ANULADA',    CURRENT_TIMESTAMP - INTERVAL '110 days', NULL, 'CONTADO', 'NO_APLICA', 0.00, 0.00, 30000.00, NULL, NULL, 'Anulada por cambio de razón social', NULL, 1, 1, 1, 1, 4, 1),
 
 -- Mes -3 (~90 días atrás)
-(7,  CURRENT_TIMESTAMP - INTERVAL '96 days',  CURRENT_TIMESTAMP - INTERVAL '96 days',  '74250100000004', (CURRENT_DATE - INTERVAL '86 days')::date,  'AUTORIZADA', NULL, CURRENT_TIMESTAMP - INTERVAL '96 days',   12000.00, 0.00,  12000.00, NULL, 4, NULL, 'A', 1, 1, 4, 1, 1, 1),
-(8,  CURRENT_TIMESTAMP - INTERVAL '90 days',  CURRENT_TIMESTAMP - INTERVAL '90 days',  '74250200000003', (CURRENT_DATE - INTERVAL '80 days')::date,  'AUTORIZADA', NULL, CURRENT_TIMESTAMP - INTERVAL '90 days',    8000.00, 0.00,   8000.00, NULL, 3, NULL, 'A', 1, 1, 2, 2, 2, 1),
-(9,  CURRENT_TIMESTAMP - INTERVAL '84 days',  CURRENT_TIMESTAMP - INTERVAL '84 days',  '74250300000001', (CURRENT_DATE - INTERVAL '74 days')::date,  'AUTORIZADA', NULL, CURRENT_TIMESTAMP - INTERVAL '84 days',   45000.00, 0.00,  45000.00, NULL, 1, NULL, 'A', 2, 2, 3, 1, 3, 1),
+(7,  CURRENT_TIMESTAMP - INTERVAL '96 days',  CURRENT_TIMESTAMP - INTERVAL '96 days',  '74250100000004', (CURRENT_DATE - INTERVAL '86 days')::date,  'AUTORIZADA', NULL, CURRENT_TIMESTAMP - INTERVAL '96 days',  'CONTADO',          'COBRADA',    12000.00,     0.00,  12000.00, NULL, 4, NULL, 'A', 1, 1, 4, 1, 1, 1),
+(8,  CURRENT_TIMESTAMP - INTERVAL '90 days',  CURRENT_TIMESTAMP - INTERVAL '90 days',  '74250200000003', (CURRENT_DATE - INTERVAL '80 days')::date,  'AUTORIZADA', NULL, CURRENT_TIMESTAMP - INTERVAL '90 days',  'CONTADO',          'COBRADA',     8000.00,     0.00,   8000.00, NULL, 3, NULL, 'A', 1, 1, 2, 2, 2, 1),
+(9,  CURRENT_TIMESTAMP - INTERVAL '84 days',  CURRENT_TIMESTAMP - INTERVAL '84 days',  '74250300000001', (CURRENT_DATE - INTERVAL '74 days')::date,  'AUTORIZADA', NULL, CURRENT_TIMESTAMP - INTERVAL '84 days',  'CONTADO',          'COBRADA',    45000.00,     0.00,  45000.00, NULL, 1, NULL, 'A', 2, 2, 3, 1, 3, 1),
 
 -- Mes -2 (~60 días atrás)
-(10, CURRENT_TIMESTAMP - INTERVAL '67 days',  CURRENT_TIMESTAMP - INTERVAL '67 days',  '74250100000005', (CURRENT_DATE - INTERVAL '57 days')::date,  'AUTORIZADA', NULL, CURRENT_TIMESTAMP - INTERVAL '67 days',    1500.00, 0.00,   1500.00, NULL, 5, NULL, 'A', 2, 2, 4, 1, 1, 1),
-(11, CURRENT_TIMESTAMP - INTERVAL '61 days',  CURRENT_TIMESTAMP - INTERVAL '61 days',  '74250500000001', (CURRENT_DATE - INTERVAL '51 days')::date,  'AUTORIZADA', NULL, CURRENT_TIMESTAMP - INTERVAL '61 days',   17000.00, 0.00,  17000.00, NULL, 1, NULL, 'A', 2, 2, 5, 1, 5, 1),
-(12, CURRENT_TIMESTAMP - INTERVAL '55 days',  CURRENT_TIMESTAMP - INTERVAL '55 days',  '74250500000002', (CURRENT_DATE - INTERVAL '45 days')::date,  'AUTORIZADA', NULL, CURRENT_TIMESTAMP - INTERVAL '55 days',    3500.00, 0.00,   3500.00, NULL, 2, NULL, 'A', 2, 2, 6, 4, 5, 1),
-(13, CURRENT_TIMESTAMP - INTERVAL '50 days',  CURRENT_TIMESTAMP - INTERVAL '50 days',  '74250700000001', (CURRENT_DATE - INTERVAL '40 days')::date,  'AUTORIZADA', NULL, CURRENT_TIMESTAMP - INTERVAL '50 days',  150000.00, 0.00, 150000.00, NULL, 1, 'Venta corporativa', 'A', 4, 4, 9, 2, 7, 1),
+(10, CURRENT_TIMESTAMP - INTERVAL '67 days',  CURRENT_TIMESTAMP - INTERVAL '67 days',  '74250100000005', (CURRENT_DATE - INTERVAL '57 days')::date,  'AUTORIZADA', NULL, CURRENT_TIMESTAMP - INTERVAL '67 days',  'CONTADO',          'COBRADA',     1500.00,     0.00,   1500.00, NULL, 5, NULL, 'A', 2, 2, 4, 1, 1, 1),
+(11, CURRENT_TIMESTAMP - INTERVAL '61 days',  CURRENT_TIMESTAMP - INTERVAL '61 days',  '74250500000001', (CURRENT_DATE - INTERVAL '51 days')::date,  'AUTORIZADA', NULL, CURRENT_TIMESTAMP - INTERVAL '61 days',  'CONTADO',          'COBRADA',    17000.00,     0.00,  17000.00, NULL, 1, NULL, 'A', 2, 2, 5, 1, 5, 1),
+(12, CURRENT_TIMESTAMP - INTERVAL '55 days',  CURRENT_TIMESTAMP - INTERVAL '55 days',  '74250500000002', (CURRENT_DATE - INTERVAL '45 days')::date,  'AUTORIZADA', NULL, CURRENT_TIMESTAMP - INTERVAL '55 days',  'CONTADO',          'COBRADA',     3500.00,     0.00,   3500.00, NULL, 2, NULL, 'A', 2, 2, 6, 4, 5, 1),
+(13, CURRENT_TIMESTAMP - INTERVAL '50 days',  CURRENT_TIMESTAMP - INTERVAL '50 days',  '74250700000001', (CURRENT_DATE - INTERVAL '40 days')::date,  'AUTORIZADA', NULL, CURRENT_TIMESTAMP - INTERVAL '50 days',  'CONTADO',          'COBRADA',   150000.00,     0.00, 150000.00, NULL, 1, 'Venta corporativa', 'A', 4, 4, 9, 2, 7, 1),
 
 -- Mes -1 (~30 días atrás)
-(14, CURRENT_TIMESTAMP - INTERVAL '38 days',  CURRENT_TIMESTAMP - INTERVAL '38 days',  '74250600000001', (CURRENT_DATE - INTERVAL '28 days')::date,  'AUTORIZADA', NULL, CURRENT_TIMESTAMP - INTERVAL '38 days',  180000.00, 0.00, 180000.00, NULL, 1, 'Equipamiento oficinas', 'A', 4, 4, 11, 1, 6, 1),
-(15, CURRENT_TIMESTAMP - INTERVAL '34 days',  CURRENT_TIMESTAMP - INTERVAL '34 days',  NULL,             NULL,                                       'RECHAZADA',  NULL, NULL,                                       0.00, 47000.00, 47000.00, '[10016] El número o fecha del comprobante no se corresponde con el próximo a autorizar.', NULL, 'A la espera de transferencia', 'R', 1, 1, 8, 1, 7, 1),
-(16, CURRENT_TIMESTAMP - INTERVAL '30 days',  CURRENT_TIMESTAMP - INTERVAL '29 days',  NULL,             NULL,                                       'ANULADA',    CURRENT_TIMESTAMP - INTERVAL '29 days', NULL,  6000.00, 0.00,  6000.00, NULL, NULL, 'Error en pedido', NULL, 3, 3, 7, 1, 6, 1),
-(17, CURRENT_TIMESTAMP - INTERVAL '26 days',  CURRENT_TIMESTAMP - INTERVAL '26 days',  '74250600000002', (CURRENT_DATE - INTERVAL '16 days')::date,  'AUTORIZADA', NULL, CURRENT_TIMESTAMP - INTERVAL '26 days',   10500.00, 0.00,  10500.00, NULL, 2, NULL, 'A', 3, 3, 10, 3, 6, 1),
-(18, CURRENT_TIMESTAMP - INTERVAL '22 days',  CURRENT_TIMESTAMP - INTERVAL '22 days',  '74250700000002', (CURRENT_DATE - INTERVAL '12 days')::date,  'AUTORIZADA', NULL, CURRENT_TIMESTAMP - INTERVAL '22 days',   45000.00, 0.00,  45000.00, NULL, 2, NULL, 'A', 4, 4, 9, 2, 7, 1),
+(14, CURRENT_TIMESTAMP - INTERVAL '38 days',  CURRENT_TIMESTAMP - INTERVAL '38 days',  '74250600000001', (CURRENT_DATE - INTERVAL '28 days')::date,  'AUTORIZADA', NULL, CURRENT_TIMESTAMP - INTERVAL '38 days',  'CONTADO',          'COBRADA',   180000.00,     0.00, 180000.00, NULL, 1, 'Equipamiento oficinas', 'A', 4, 4, 11, 1, 6, 1),
+(15, CURRENT_TIMESTAMP - INTERVAL '34 days',  CURRENT_TIMESTAMP - INTERVAL '34 days',  NULL,             NULL,                                       'RECHAZADA',  NULL, NULL,                                      'CONTADO',          'NO_APLICA',      0.00,     0.00,  47000.00, '[10016] El número o fecha del comprobante no se corresponde con el próximo a autorizar.', NULL, 'A la espera de transferencia', 'R', 1, 1, 8, 1, 7, 1),
+(16, CURRENT_TIMESTAMP - INTERVAL '30 days',  CURRENT_TIMESTAMP - INTERVAL '29 days',  NULL,             NULL,                                       'ANULADA',    CURRENT_TIMESTAMP - INTERVAL '29 days', NULL, 'CONTADO', 'NO_APLICA', 0.00, 0.00, 6000.00, NULL, NULL, 'Error en pedido', NULL, 3, 3, 7, 1, 6, 1),
+(17, CURRENT_TIMESTAMP - INTERVAL '26 days',  CURRENT_TIMESTAMP - INTERVAL '26 days',  '74250600000002', (CURRENT_DATE - INTERVAL '16 days')::date,  'AUTORIZADA', NULL, CURRENT_TIMESTAMP - INTERVAL '26 days',  'CONTADO',          'COBRADA',    10500.00,     0.00,  10500.00, NULL, 2, NULL, 'A', 3, 3, 10, 3, 6, 1),
+(18, CURRENT_TIMESTAMP - INTERVAL '22 days',  CURRENT_TIMESTAMP - INTERVAL '22 days',  '74250700000002', (CURRENT_DATE - INTERVAL '12 days')::date,  'AUTORIZADA', NULL, CURRENT_TIMESTAMP - INTERVAL '22 days',  'CONTADO',          'COBRADA',    45000.00,     0.00,  45000.00, NULL, 2, NULL, 'A', 4, 4, 9, 2, 7, 1),
 
 -- Mes actual (últimos 20 días)
-(19, CURRENT_TIMESTAMP - INTERVAL '18 days',  CURRENT_TIMESTAMP - INTERVAL '18 days',  '74250100000006', (CURRENT_DATE - INTERVAL '8 days')::date,   'AUTORIZADA', NULL, CURRENT_TIMESTAMP - INTERVAL '18 days',  152500.00, 0.00, 152500.00, NULL, 6, 'Venta a empleado', 'A', 1, 1, 2, 2, 1, 1),
-(20, CURRENT_TIMESTAMP - INTERVAL '14 days',  CURRENT_TIMESTAMP - INTERVAL '14 days',  '74250100000007', (CURRENT_DATE - INTERVAL '4 days')::date,   'AUTORIZADA', NULL, CURRENT_TIMESTAMP - INTERVAL '14 days',    8500.00, 0.00,   8500.00, NULL, 7, NULL, 'A', 1, 1, 3, 1, 1, 1),
-(21, CURRENT_TIMESTAMP - INTERVAL '11 days',  CURRENT_TIMESTAMP - INTERVAL '11 days',  '74250200000004', (CURRENT_DATE - INTERVAL '1 days')::date,   'AUTORIZADA', NULL, CURRENT_TIMESTAMP - INTERVAL '11 days',   30000.00, 0.00,  30000.00, NULL, 4, NULL, 'A', 1, 1, 4, 1, 2, 1),
-(22, CURRENT_TIMESTAMP - INTERVAL '9 days',   CURRENT_TIMESTAMP - INTERVAL '9 days',   NULL,             NULL,                                       'RECHAZADA',  NULL, NULL,                                      2500.00, 0.00,   2500.00, '[10242] La condición frente al IVA del receptor no es válida para el tipo de comprobante.', NULL, NULL, 'R', 2, 2, 5, 1, 3, 1),
-(23, CURRENT_TIMESTAMP - INTERVAL '8 days',   CURRENT_TIMESTAMP - INTERVAL '7 days',   NULL,             NULL,                                       'ANULADA',    CURRENT_TIMESTAMP - INTERVAL '7 days',  NULL,  1200.00, 0.00,  1200.00, NULL, NULL, 'Factura duplicada', NULL, 2, 2, 1, 1, 1, 1),
-(24, CURRENT_TIMESTAMP - INTERVAL '6 days',   CURRENT_TIMESTAMP - INTERVAL '6 days',   '74250400000001', (CURRENT_DATE + INTERVAL '4 days')::date,   'AUTORIZADA', NULL, CURRENT_TIMESTAMP - INTERVAL '6 days',    75000.00, 0.00,  75000.00, NULL, 1, NULL, 'A', 3, 3, 6, 4, 4, 1),
-(25, CURRENT_TIMESTAMP - INTERVAL '5 days',   CURRENT_TIMESTAMP - INTERVAL '5 days',   NULL,             NULL,                                       'BORRADOR',   NULL, NULL,                                     15000.00, 0.00,  15000.00, NULL, NULL, NULL, NULL, 3, 3, NULL, 3, 1, 1),
-(26, CURRENT_TIMESTAMP - INTERVAL '4 days',   CURRENT_TIMESTAMP - INTERVAL '4 days',   NULL,             NULL,                                       'BORRADOR',   NULL, NULL,                                     45000.00, 0.00,  45000.00, NULL, NULL, NULL, NULL, 4, 4, 7, 1, 2, 1),
-(27, CURRENT_TIMESTAMP - INTERVAL '3 days',   CURRENT_TIMESTAMP - INTERVAL '3 days',   NULL,             NULL,                                       'RECHAZADA',  NULL, NULL,                                     25000.00, 0.00,  25000.00, '[10015] El campo DocNro debe ser válido para el DocTipo informado.', NULL, NULL, 'R', 4, 4, 8, 1, 3, 1),
-(28, CURRENT_TIMESTAMP - INTERVAL '2 days',   CURRENT_TIMESTAMP - INTERVAL '2 days',   NULL,             NULL,                                       'BORRADOR',   NULL, NULL,                                     35000.00, 0.00,  35000.00, NULL, NULL, NULL, NULL, 3, 3, 9, 2, 4, 1),
-(29, CURRENT_TIMESTAMP - INTERVAL '1 day',    CURRENT_TIMESTAMP - INTERVAL '1 day',    NULL,             NULL,                                       'BORRADOR',   NULL, NULL,                                     12000.00, 0.00,  12000.00, NULL, NULL, NULL, NULL, 3, 3, NULL, 3, 1, 1),
-(30, CURRENT_TIMESTAMP,                       CURRENT_TIMESTAMP,                       NULL,             NULL,                                       'BORRADOR',   NULL, NULL,                                    180000.00, 0.00, 180000.00, NULL, NULL, 'Venta de equipamiento', NULL, 2, 2, 11, 1, 2, 1);
+(19, CURRENT_TIMESTAMP - INTERVAL '18 days',  CURRENT_TIMESTAMP - INTERVAL '18 days',  '74250100000006', (CURRENT_DATE - INTERVAL '8 days')::date,   'AUTORIZADA', NULL, CURRENT_TIMESTAMP - INTERVAL '18 days',  'CONTADO',          'COBRADA',   152500.00,     0.00, 152500.00, NULL, 6, 'Venta a empleado', 'A', 1, 1, 2, 2, 1, 1),
+(20, CURRENT_TIMESTAMP - INTERVAL '14 days',  CURRENT_TIMESTAMP - INTERVAL '14 days',  '74250100000007', (CURRENT_DATE - INTERVAL '4 days')::date,   'AUTORIZADA', NULL, CURRENT_TIMESTAMP - INTERVAL '14 days',  'CUENTA_CORRIENTE', 'PENDIENTE',      0.00,  8500.00,   8500.00, NULL, 7, NULL, 'A', 1, 1, 3, 1, 1, 1),
+(21, CURRENT_TIMESTAMP - INTERVAL '11 days',  CURRENT_TIMESTAMP - INTERVAL '11 days',  '74250200000004', (CURRENT_DATE - INTERVAL '1 days')::date,   'AUTORIZADA', NULL, CURRENT_TIMESTAMP - INTERVAL '11 days',  'CUENTA_CORRIENTE', 'PARCIAL',    15000.00, 15000.00,  30000.00, NULL, 4, NULL, 'A', 1, 1, 4, 1, 2, 1),
+(22, CURRENT_TIMESTAMP - INTERVAL '9 days',   CURRENT_TIMESTAMP - INTERVAL '9 days',   NULL,             NULL,                                       'RECHAZADA',  NULL, NULL,                                      'CONTADO',          'NO_APLICA',      0.00,     0.00,   2500.00, '[10242] La condición frente al IVA del receptor no es válida para el tipo de comprobante.', NULL, NULL, 'R', 2, 2, 5, 1, 3, 1),
+(23, CURRENT_TIMESTAMP - INTERVAL '8 days',   CURRENT_TIMESTAMP - INTERVAL '7 days',   NULL,             NULL,                                       'ANULADA',    CURRENT_TIMESTAMP - INTERVAL '7 days',  NULL, 'CONTADO', 'NO_APLICA', 0.00, 0.00, 1200.00, NULL, NULL, 'Factura duplicada', NULL, 2, 2, 1, 1, 1, 1),
+(24, CURRENT_TIMESTAMP - INTERVAL '6 days',   CURRENT_TIMESTAMP - INTERVAL '6 days',   '74250400000001', (CURRENT_DATE + INTERVAL '4 days')::date,   'AUTORIZADA', NULL, CURRENT_TIMESTAMP - INTERVAL '6 days',   'CUENTA_CORRIENTE', 'PENDIENTE',      0.00, 75000.00,  75000.00, NULL, 1, NULL, 'A', 3, 3, 6, 4, 4, 1),
+(25, CURRENT_TIMESTAMP - INTERVAL '5 days',   CURRENT_TIMESTAMP - INTERVAL '5 days',   NULL,             NULL,                                       'BORRADOR',   NULL, NULL,                                      'CONTADO',          'NO_APLICA',      0.00,     0.00,  15000.00, NULL, NULL, NULL, NULL, 3, 3, NULL, 3, 1, 1),
+(26, CURRENT_TIMESTAMP - INTERVAL '4 days',   CURRENT_TIMESTAMP - INTERVAL '4 days',   NULL,             NULL,                                       'BORRADOR',   NULL, NULL,                                      'CONTADO',          'NO_APLICA',      0.00,     0.00,  45000.00, NULL, NULL, NULL, NULL, 4, 4, 7, 1, 2, 1),
+(27, CURRENT_TIMESTAMP - INTERVAL '3 days',   CURRENT_TIMESTAMP - INTERVAL '3 days',   NULL,             NULL,                                       'RECHAZADA',  NULL, NULL,                                      'CONTADO',          'NO_APLICA',      0.00,     0.00,  25000.00, '[10015] El campo DocNro debe ser válido para el DocTipo informado.', NULL, NULL, 'R', 4, 4, 8, 1, 3, 1),
+(28, CURRENT_TIMESTAMP - INTERVAL '2 days',   CURRENT_TIMESTAMP - INTERVAL '2 days',   NULL,             NULL,                                       'BORRADOR',   NULL, NULL,                                      'CONTADO',          'NO_APLICA',      0.00,     0.00,  35000.00, NULL, NULL, NULL, NULL, 3, 3, 9, 2, 4, 1),
+(29, CURRENT_TIMESTAMP - INTERVAL '1 day',    CURRENT_TIMESTAMP - INTERVAL '1 day',    NULL,             NULL,                                       'BORRADOR',   NULL, NULL,                                      'CONTADO',          'NO_APLICA',      0.00,     0.00,  12000.00, NULL, NULL, NULL, NULL, 3, 3, NULL, 3, 1, 1),
+(30, CURRENT_TIMESTAMP,                       CURRENT_TIMESTAMP,                       NULL,             NULL,                                       'BORRADOR',   NULL, NULL,                                      'CONTADO',          'NO_APLICA',      0.00,     0.00, 180000.00, NULL, NULL, 'Venta de equipamiento', NULL, 2, 2, 11, 1, 2, 1);
 
--- 14. FACTURAS VENTA DETALLE
-INSERT INTO model.factura_venta_detalle (id, cantidad, descripcion, importe_iva, importe_neto, importe_subtotal, porcentaje_bonificacion, precio_unitario, factura_venta_id, lista_precio_articulo_id) VALUES
-(1,  1,  'Mouse Inalámbrico',        260.33,   1239.67,   1500.00, 0.0,   1500.00,  1,  1),
-(2,  1,  'Teclado Mecánico',         347.11,   1652.89,   2000.00, 0.0,   2000.00,  1,  7),
-(3,  1,  'TV Samsung 55',          13016.53,  61983.47,  75000.00, 0.0,  75000.00,  2,  2),
-(4,  1,  'Heladera LG',             4338.84,  20661.16,  25000.00, 0.0,  25000.00,  3,  4),
-(5,  2,  'Silla de Madera',          867.77,   4132.23,   5000.00, 0.0,   2500.00,  4,  6),
-(6,  2,  'Celular Samsung A54',    10413.22,  49586.78,  60000.00, 0.0,  30000.00,  5,  3),
-(7,  1,  'Monitor LG 27',           5206.61,  24793.39,  30000.00, 0.0,  30000.00,  6,  5),
-(8,  8,  'Mouse Inalámbrico',       2082.64,   9917.36,  12000.00, 0.0,   1500.00,  7,  1),
-(9,  4,  'Teclado Mecánico',        1388.43,   6611.57,   8000.00, 0.0,   2000.00,  8,  7),
-(10, 1,  'Impresora HP Laser',      7809.92,  37190.08,  45000.00, 0.0,  45000.00,  9, 19),
-(11, 1,  'Mouse Inalámbrico',        260.33,   1239.67,   1500.00, 0.0,   1500.00, 10,  1),
-(12, 2,  'Auriculares Bluetooth',   2950.41,  14049.59,  17000.00, 0.0,   8500.00, 11,  9),
-(13, 1,  'Martillo',                 607.44,   2892.56,   3500.00, 0.0,   3500.00, 12, 11),
-(14, 1,  'Notebook HP 15',         26033.06, 123966.94, 150000.00, 0.0, 150000.00, 13, 13),
-(15, 1,  'Notebook Lenovo ThinkPad',31239.67,148760.33, 180000.00, 0.0, 180000.00, 14, 14),
-(16, 1,  'Zapatillas Running',      6074.38,  28925.62,  35000.00, 0.0,  35000.00, 15, 15),
-(17, 1,  'Remera Deportiva',        2082.64,   9917.36,  12000.00, 0.0,  12000.00, 15, 16),
-(18, 1,  'Caja de Alfajores',       1041.32,   4958.68,   6000.00, 0.0,   6000.00, 16, 17),
-(19, 1,  'Caja de Alfajores',       1041.32,   4958.68,   6000.00, 0.0,   6000.00, 17, 17),
-(20, 1,  'Caramelos 1kg',            780.99,   3719.01,   4500.00, 0.0,   4500.00, 17, 18),
-(21, 1,  'Impresora HP Laser',      7809.92,  37190.08,  45000.00, 0.0,  45000.00, 18, 19),
-(22, 1,  'Notebook HP 15',         20826.45,  99173.55, 120000.00, 0.0, 120000.00, 19, 20),
-(23, 1,  'Zapatillas Running',      4859.50,  23140.50,  28000.00, 0.0,  28000.00, 19, 21),
-(24, 1,  'Caja de Alfajores',        780.99,   3719.01,   4500.00, 0.0,   4500.00, 19, 22),
-(25, 1,  'Auriculares Bluetooth',   1475.21,   7024.79,   8500.00, 0.0,   8500.00, 20,  9),
-(26, 1,  'Monitor LG 27',           5206.61,  24793.39,  30000.00, 0.0,  30000.00, 21,  5),
-(27, 1,  'Silla de Madera',          433.88,   2066.12,   2500.00, 0.0,   2500.00, 22,  6),
-(28, 1,  'Caja de Lapiceras',        208.26,    991.74,   1200.00, 0.0,   1200.00, 23, 10),
-(29, 1,  'TV Samsung 55',          13016.53,  61983.47,  75000.00, 0.0,  75000.00, 24,  2),
-(30, 10, 'Mouse Inalámbrico',       2603.31,  12396.69,  15000.00, 0.0,   1500.00, 25,  1),
-(31, 1,  'Impresora HP Laser',      7809.92,  37190.08,  45000.00, 0.0,  45000.00, 26, 19),
-(32, 1,  'Heladera LG',             4338.84,  20661.16,  25000.00, 0.0,  25000.00, 27,  4),
-(33, 1,  'Zapatillas Running',      6074.38,  28925.62,  35000.00, 0.0,  35000.00, 28, 15),
-(34, 1,  'Remera Deportiva',        2082.64,   9917.36,  12000.00, 0.0,  12000.00, 29, 16),
-(35, 1,  'Notebook Lenovo ThinkPad',31239.67,148760.33, 180000.00, 0.0, 180000.00, 30, 14);
+-- 15. FACTURAS VENTA DETALLE (Factura C: alícuota 0%, no discrimina IVA)
+INSERT INTO model.factura_venta_detalle (
+    id, cantidad, descripcion, alicuota_iva, importe_iva, importe_neto, importe_subtotal,
+    porcentaje_bonificacion, precio_unitario, factura_venta_id, lista_precio_articulo_id
+) VALUES
+(1,  1,  'Mouse Inalámbrico',        0.00, 0.00,   1500.00,   1500.00, 0.0,   1500.00,  1,  1),
+(2,  1,  'Teclado Mecánico',         0.00, 0.00,   2000.00,   2000.00, 0.0,   2000.00,  1,  7),
+(3,  1,  'TV Samsung 55',            0.00, 0.00,  75000.00,  75000.00, 0.0,  75000.00,  2,  2),
+(4,  1,  'Heladera LG',              0.00, 0.00,  25000.00,  25000.00, 0.0,  25000.00,  3,  4),
+(5,  2,  'Silla de Madera',          0.00, 0.00,   5000.00,   5000.00, 0.0,   2500.00,  4,  6),
+(6,  2,  'Celular Samsung A54',      0.00, 0.00,  60000.00,  60000.00, 0.0,  30000.00,  5,  3),
+(7,  1,  'Monitor LG 27',            0.00, 0.00,  30000.00,  30000.00, 0.0,  30000.00,  6,  5),
+(8,  8,  'Mouse Inalámbrico',        0.00, 0.00,  12000.00,  12000.00, 0.0,   1500.00,  7,  1),
+(9,  4,  'Teclado Mecánico',         0.00, 0.00,   8000.00,   8000.00, 0.0,   2000.00,  8,  7),
+(10, 1,  'Impresora HP Laser',       0.00, 0.00,  45000.00,  45000.00, 0.0,  45000.00,  9, 19),
+(11, 1,  'Mouse Inalámbrico',        0.00, 0.00,   1500.00,   1500.00, 0.0,   1500.00, 10,  1),
+(12, 2,  'Auriculares Bluetooth',    0.00, 0.00,  17000.00,  17000.00, 0.0,   8500.00, 11,  9),
+(13, 1,  'Martillo',                 0.00, 0.00,   3500.00,   3500.00, 0.0,   3500.00, 12, 11),
+(14, 1,  'Notebook HP 15',           0.00, 0.00, 150000.00, 150000.00, 0.0, 150000.00, 13, 13),
+(15, 1,  'Notebook Lenovo ThinkPad', 0.00, 0.00, 180000.00, 180000.00, 0.0, 180000.00, 14, 14),
+(16, 1,  'Zapatillas Running',       0.00, 0.00,  35000.00,  35000.00, 0.0,  35000.00, 15, 15),
+(17, 1,  'Remera Deportiva',         0.00, 0.00,  12000.00,  12000.00, 0.0,  12000.00, 15, 16),
+(18, 1,  'Caja de Alfajores',        0.00, 0.00,   6000.00,   6000.00, 0.0,   6000.00, 16, 17),
+(19, 1,  'Caja de Alfajores',        0.00, 0.00,   6000.00,   6000.00, 0.0,   6000.00, 17, 17),
+(20, 1,  'Caramelos 1kg',            0.00, 0.00,   4500.00,   4500.00, 0.0,   4500.00, 17, 18),
+(21, 1,  'Impresora HP Laser',       0.00, 0.00,  45000.00,  45000.00, 0.0,  45000.00, 18, 19),
+(22, 1,  'Notebook HP 15',           0.00, 0.00, 120000.00, 120000.00, 0.0, 120000.00, 19, 20),
+(23, 1,  'Zapatillas Running',       0.00, 0.00,  28000.00,  28000.00, 0.0,  28000.00, 19, 21),
+(24, 1,  'Caja de Alfajores',        0.00, 0.00,   4500.00,   4500.00, 0.0,   4500.00, 19, 22),
+(25, 1,  'Auriculares Bluetooth',    0.00, 0.00,   8500.00,   8500.00, 0.0,   8500.00, 20,  9),
+(26, 1,  'Monitor LG 27',            0.00, 0.00,  30000.00,  30000.00, 0.0,  30000.00, 21,  5),
+(27, 1,  'Silla de Madera',          0.00, 0.00,   2500.00,   2500.00, 0.0,   2500.00, 22,  6),
+(28, 1,  'Caja de Lapiceras',        0.00, 0.00,   1200.00,   1200.00, 0.0,   1200.00, 23, 10),
+(29, 1,  'TV Samsung 55',            0.00, 0.00,  75000.00,  75000.00, 0.0,  75000.00, 24,  2),
+(30, 10, 'Mouse Inalámbrico',        0.00, 0.00,  15000.00,  15000.00, 0.0,   1500.00, 25,  1),
+(31, 1,  'Impresora HP Laser',       0.00, 0.00,  45000.00,  45000.00, 0.0,  45000.00, 26, 19),
+(32, 1,  'Heladera LG',              0.00, 0.00,  25000.00,  25000.00, 0.0,  25000.00, 27,  4),
+(33, 1,  'Zapatillas Running',       0.00, 0.00,  35000.00,  35000.00, 0.0,  35000.00, 28, 15),
+(34, 1,  'Remera Deportiva',         0.00, 0.00,  12000.00,  12000.00, 0.0,  12000.00, 29, 16),
+(35, 1,  'Notebook Lenovo ThinkPad', 0.00, 0.00, 180000.00, 180000.00, 0.0, 180000.00, 30, 14);
 
--- 15. SINCRONIZAR SECUENCIAS DE IDENTIDAD
+-- 16. COBROS (para comprobantes recientes cobrados y pago parcial de #21)
+INSERT INTO model.cobros (factura_venta_id, cliente_id, fecha, monto, medio_pago, referencia, observaciones, usuario_id)
+SELECT f.id, f.cliente_id, COALESCE(f.fecha_emision, CURRENT_TIMESTAMP), f.importe_total, 'TRANSFERENCIA',
+       'TRF-' || LPAD(f.id::TEXT, 5, '0'), 'Cobro registrado en apertura de período', 1
+FROM model.factura_venta f
+WHERE f.id IN (13, 14, 18, 19);
+
+INSERT INTO model.cobros (factura_venta_id, cliente_id, fecha, monto, medio_pago, referencia, observaciones, usuario_id)
+SELECT f.id, f.cliente_id, COALESCE(f.fecha_emision, CURRENT_TIMESTAMP) + INTERVAL '2 days', 15000.00, 'TRANSFERENCIA',
+       'TRF-00021-A', 'Anticipo 50% en cuenta corriente', 1
+FROM model.factura_venta f
+WHERE f.id = 21;
+
+-- 17. MOVIMIENTOS DE STOCK INICIALES
+INSERT INTO model.movimientos_stock (articulo_id, tipo, cantidad, stock_anterior, stock_posterior, motivo, usuario_id, fecha)
+SELECT a.id, 'INGRESO', a.stock_actual, 0.000, a.stock_actual,
+       'Stock inicial de inventario', 1, CURRENT_TIMESTAMP - INTERVAL '30 days'
+FROM model.articulos a
+WHERE a.controla_stock = TRUE AND a.stock_actual > 0
+ORDER BY a.id ASC
+LIMIT 12;
+
+-- 18. PRESUPUESTOS DE EJEMPLO
+INSERT INTO model.presupuestos (
+    id, fecha_alta, fecha_modificacion, usuario_carga_id, usuario_modificacion_id,
+    numero, cliente_id, condicion_iva_id, punto_venta_id, tipo_moneda_id, lista_precio_id,
+    condicion_venta, fecha_emision, fecha_validez, importe_total, estado, observaciones
+) VALUES
+(
+    1, CURRENT_TIMESTAMP - INTERVAL '3 days', CURRENT_TIMESTAMP - INTERVAL '3 days', 1, 1,
+    1, 5, 1, 1, 1, 1,
+    'CUENTA_CORRIENTE', CURRENT_DATE - 3, CURRENT_DATE + 12, 195000.00, 'ENVIADO',
+    'Cotización de equipamiento informático. Validez 15 días.'
+),
+(
+    2, CURRENT_TIMESTAMP - INTERVAL '1 day', CURRENT_TIMESTAMP - INTERVAL '1 day', 1, 1,
+    2, 9, 2, 1, 1, 1,
+    'CONTADO', CURRENT_DATE - 1, CURRENT_DATE + 14, 120000.00, 'ACEPTADO',
+    'Aceptado por el cliente, listo para convertir a factura.'
+);
+
+INSERT INTO model.presupuesto_detalle (
+    presupuesto_id, lista_precio_articulo_id, descripcion, cantidad,
+    precio_unitario, porcentaje_bonificacion, alicuota_iva, importe_subtotal
+) VALUES
+(1, 13, 'Notebook HP 15',     1, 150000.00, 0, 0.00, 150000.00),
+(1, 19, 'Impresora HP Laser', 1,  45000.00, 0, 0.00,  45000.00),
+(2, 23, 'Monitor Samsung 24', 1, 120000.00, 0, 0.00, 120000.00);
+
+-- 19. ABONO MENSUAL DE EJEMPLO (servicio de mantenimiento recurrente)
+INSERT INTO model.abonos_mensuales (
+    id, nombre, cliente_id, condicion_iva_id, punto_venta_id, tipo_moneda_id, lista_precio_id,
+    condicion_venta, frecuencia, dia_emision, activo, proxima_fecha, observaciones,
+    usuario_carga_id, usuario_modificacion_id
+) VALUES (
+    1,
+    'Abono mantenimiento mensual',
+    1, 1, 1, 1, 1,
+    'CUENTA_CORRIENTE',
+    'MENSUAL',
+    5,
+    TRUE,
+    DATE_TRUNC('month', CURRENT_DATE)::DATE,
+    'Facturación recurrente mensual de servicio.',
+    1, 1
+);
+
+INSERT INTO model.abono_detalle (
+    abono_id, lista_precio_articulo_id, descripcion, cantidad, porcentaje_bonificacion, alicuota_iva
+) VALUES (
+    1, 67, 'Soporte y mantenimiento mensual', 1, 0, 0.00
+);
+
+-- 20. AUDITORÍA DE EVENTOS (historial inicial coherente con comprobantes y cobros)
+INSERT INTO model.auditoria_eventos (
+    fecha, usuario_id, usuario_nombre, usuario_rol,
+    modulo, accion, entidad_tipo, entidad_id, referencia, resumen, severidad
+)
+SELECT
+    COALESCE(f.fecha_emision, f.fecha_alta),
+    u.id,
+    COALESCE(u.usuario, 'sistema'),
+    u.rol,
+    'COMPROBANTES',
+    CASE
+        WHEN f.estado = 'AUTORIZADA' THEN 'AUTORIZAR_ARCA'
+        WHEN f.estado = 'RECHAZADA'  THEN 'RECHAZAR_ARCA'
+        WHEN f.estado = 'ANULADA'    THEN 'ANULAR'
+        ELSE 'CREAR'
+    END,
+    'FACTURA_VENTA',
+    f.id,
+    CASE
+        WHEN f.numero IS NOT NULL AND pv.numero IS NOT NULL
+            THEN LPAD(pv.numero::TEXT, 4, '0') || '-' || LPAD(f.numero::TEXT, 8, '0')
+        ELSE 'Borrador #' || f.id::TEXT
+    END,
+    CASE
+        WHEN f.estado = 'AUTORIZADA' THEN
+            'Comprobante autorizado (' || COALESCE(f.tipo_comprobante, 'FACTURA_C') || ') por $ ' ||
+            TO_CHAR(COALESCE(f.importe_total, 0), 'FM999G999G990D00') ||
+            CASE WHEN f.cae IS NOT NULL THEN ' · CAE ' || f.cae ELSE '' END
+        WHEN f.estado = 'RECHAZADA' THEN
+            'Comprobante rechazado por ARCA: ' || COALESCE(LEFT(f.motivo_rechazo, 180), 'Sin detalle')
+        WHEN f.estado = 'ANULADA' THEN
+            'Comprobante anulado'
+        ELSE
+            'Borrador creado por $ ' || TO_CHAR(COALESCE(f.importe_total, 0), 'FM999G999G990D00')
+    END,
+    CASE
+        WHEN f.estado IN ('RECHAZADA', 'ANULADA') THEN 'CRITICO'
+        WHEN f.estado = 'AUTORIZADA' THEN 'IMPORTANTE'
+        ELSE 'INFO'
+    END
+FROM model.factura_venta f
+LEFT JOIN model.usuarios u ON u.id = COALESCE(f.usuario_modificacion_id, f.usuario_carga_id)
+LEFT JOIN model.puntos_venta pv ON pv.id = f.punto_venta_id;
+
+INSERT INTO model.auditoria_eventos (
+    fecha, usuario_id, usuario_nombre, usuario_rol,
+    modulo, accion, entidad_tipo, entidad_id, referencia, resumen, severidad
+)
+SELECT
+    c.fecha,
+    u.id,
+    COALESCE(u.usuario, 'sistema'),
+    u.rol,
+    'COBRANZAS',
+    'REGISTRAR_COBRO',
+    'FACTURA_VENTA',
+    c.factura_venta_id,
+    COALESCE(cl.denominacion, 'Consumidor Final'),
+    'Cobro registrado por $ ' || TO_CHAR(c.monto, 'FM999G999G990D00') || ' (' || c.medio_pago || ')',
+    'INFO'
+FROM model.cobros c
+LEFT JOIN model.usuarios u ON u.id = c.usuario_id
+LEFT JOIN model.clientes cl ON cl.id = c.cliente_id;
+
+-- 21. SINCRONIZAR SECUENCIAS DE IDENTIDAD
 SELECT setval(pg_get_serial_sequence('model.usuarios', 'id'),              (SELECT COALESCE(MAX(id), 0) FROM model.usuarios) + 1,              false);
 SELECT setval(pg_get_serial_sequence('model.contactos', 'id'),             (SELECT COALESCE(MAX(id), 0) FROM model.contactos) + 1,             false);
 SELECT setval(pg_get_serial_sequence('model.domicilios', 'id'),            (SELECT COALESCE(MAX(id), 0) FROM model.domicilios) + 1,            false);
@@ -308,3 +483,5 @@ SELECT setval(pg_get_serial_sequence('model.listas_precio', 'id'),         (SELE
 SELECT setval(pg_get_serial_sequence('model.lista_precio_articulo', 'id'), (SELECT COALESCE(MAX(id), 0) FROM model.lista_precio_articulo) + 1, false);
 SELECT setval(pg_get_serial_sequence('model.factura_venta', 'id'),         (SELECT COALESCE(MAX(id), 0) FROM model.factura_venta) + 1,         false);
 SELECT setval(pg_get_serial_sequence('model.factura_venta_detalle', 'id'), (SELECT COALESCE(MAX(id), 0) FROM model.factura_venta_detalle) + 1, false);
+SELECT setval(pg_get_serial_sequence('model.presupuestos', 'id'),          (SELECT COALESCE(MAX(id), 0) FROM model.presupuestos) + 1,          false);
+SELECT setval(pg_get_serial_sequence('model.abonos_mensuales', 'id'),      (SELECT COALESCE(MAX(id), 0) FROM model.abonos_mensuales) + 1,      false);

@@ -40,7 +40,7 @@
 
 | Capa | Tecnologías |
 | :--- | :--- |
-| **Backend** | Java 21, Spring Boot 3.2, Spring Security (JWT), Spring Data JPA, Flyway (`V1`–`V8`), iText 9 (PDF), Apache POI (Excel), BouncyCastle + JAX-WS (ARCA) |
+| **Backend** | Java 21, Spring Boot 3.2, Spring Security (JWT), Spring Data JPA, Flyway (`V1`–`V2`), iText 9 (PDF), Apache POI (Excel), BouncyCastle + JAX-WS (ARCA) |
 | **Frontend** | React 19, TypeScript 5, Tailwind CSS v4, Vite 6, Motion 12, code-splitting por ruta (`React.lazy`), paleta `Ctrl K` / `⌘K` |
 | **Base de datos** | PostgreSQL 14+ con precisión monetaria `NUMERIC(14,2)` / `BigDecimal` |
 | **Despliegue** | Backend API en Docker ([`Dockerfile`](./Dockerfile)) + [`docker-compose.yml`](./docker-compose.yml) en Railway ([`railway.json`](./railway.json)) y frontend en Cloudflare Workers ([`frontend/wrangler.jsonc`](./frontend/wrangler.jsonc)) |
@@ -85,7 +85,7 @@ API disponible en **`http://localhost:8080`** (para la interfaz web, corré `npm
 ```sql
 CREATE DATABASE factura_arca;
 ```
-Por defecto conecta a `jdbc:postgresql://localhost:5432/factura_arca` (`postgres` / `postgres`, sobreescribible vía `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`). Al iniciar, **Flyway** aplica `V1`–`V8` y carga datos iniciales realistas.
+Por defecto conecta a `jdbc:postgresql://localhost:5432/factura_arca` (`postgres` / `postgres`, sobreescribible vía `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`). Al iniciar, **Flyway** aplica `V1`–`V2` y carga datos iniciales realistas.
 
 #### 2. Backend (Spring Boot)
 ```powershell

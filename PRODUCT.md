@@ -23,7 +23,7 @@ A calm, high-craft Argentine billing & commercial management platform built for 
 
 ## Operating Context
 
-Runs as a **React 19 + TypeScript + Vite 6 + Tailwind CSS v4 + Motion 12** SPA (`frontend/`, `http://localhost:5173`) backed by a **Java 21 + Spring Boot 3.2 + PostgreSQL 18 + Flyway (`V1`–`V8`)** REST API (`backend/`, `http://localhost:8080/api`).
+Runs as a **React 19 + TypeScript + Vite 6 + Tailwind CSS v4 + Motion 12** SPA (`frontend/`, `http://localhost:5173`) backed by a **Java 21 + Spring Boot 3.2 + PostgreSQL 18 + Flyway (`V1`–`V2`)** REST API (`backend/`, `http://localhost:8080/api`).
 
 Primary operating areas (14 lazy-loaded pages: 12 protected workspace pages + Login + Public Document view):
 - **Operación:** Inicio (role-aware financial/Monotributo or operational dashboard), Comprobantes (gliding status tabs + Abonos mensuales tab + Libro IVA Ventas modal + slide-over detail with Audit Traceability & WhatsApp), Nuevo comprobante (local draft recovery + inline Explorer quick-create), Presupuestos, Cobranzas (`Cobros recibidos` + `Cuenta corriente`).
@@ -48,7 +48,7 @@ Primary operating areas (14 lazy-loaded pages: 12 protected workspace pages + Lo
 
 ## Evidence on Hand
 
-- Full working backend (`backend/`, Flyway `V1`–`V8`, JUnit 5/Mockito/WebMvcTest passing on JDK 21) and frontend (`frontend/`, strict `tsc -b && vite build` clean, `impeccable detect src --json` = `[]`).
+- Full working backend (`backend/`, Flyway `V1`–`V2`, JUnit 5/Mockito/WebMvcTest passing on JDK 21) and frontend (`frontend/`, strict `tsc -b && vite build` clean, `impeccable detect src --json` = `[]`).
 - Brand assets in `docs/brand/` and `frontend/public/`.
 - No customer testimonials, case studies, or press quotes exist in the repo; never fabricate them.
 

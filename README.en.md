@@ -40,7 +40,7 @@
 
 | Layer | Technologies |
 | :--- | :--- |
-| **Backend** | Java 21, Spring Boot 3.2, Spring Security (JWT), Spring Data JPA, Flyway (`V1`–`V8`), iText 9 (PDF), Apache POI (Excel), BouncyCastle + JAX-WS (ARCA) |
+| **Backend** | Java 21, Spring Boot 3.2, Spring Security (JWT), Spring Data JPA, Flyway (`V1`–`V2`), iText 9 (PDF), Apache POI (Excel), BouncyCastle + JAX-WS (ARCA) |
 | **Frontend** | React 19, TypeScript 5, Tailwind CSS v4, Vite 6, Motion 12, route-level `React.lazy` code-splitting, `Ctrl K` / `⌘K` Command Palette |
 | **Database** | PostgreSQL 14+ with `NUMERIC(14,2)` / `BigDecimal` monetary precision |
 | **Deployment** | Backend API in Docker ([`Dockerfile`](./Dockerfile)) + [`docker-compose.yml`](./docker-compose.yml) on Railway ([`railway.json`](./railway.json)) and frontend on Cloudflare Workers ([`frontend/wrangler.jsonc`](./frontend/wrangler.jsonc)) |
@@ -85,7 +85,7 @@ API available at **`http://localhost:8080`** (for the web UI, run `npm run dev` 
 ```sql
 CREATE DATABASE factura_arca;
 ```
-Defaults to `jdbc:postgresql://localhost:5432/factura_arca` (`postgres` / `postgres`, configurable via `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`). **Flyway** applies `V1`–`V8` and seeds demo data on startup.
+Defaults to `jdbc:postgresql://localhost:5432/factura_arca` (`postgres` / `postgres`, configurable via `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`). **Flyway** applies `V1`–`V2` and seeds demo data on startup.
 
 #### 2. Backend (Spring Boot)
 ```powershell
